@@ -53,6 +53,14 @@ module Crwa
 
     # Returns {button_id, text} when the message is a reply to a button or list.
     def self.reply(fields : Hash(Int32, Bytes)) : {String, String}?
+      # Button reply (buttonsResponseMessage) arrives at field 29 in this WhatsApp version
+      if raw = fields[29]?
+        data = Arm.decode(raw)
+        if id = text_of(data, 1)
+          return {id, text_of(data, 2) || id}
+        end
+      end
+
       # Modern button reply: interactiveResponseMessage (48).
       # The id is inside a JSON string ({"id":"..."}); search for it instead of
       # relying on the exact nesting of the protobuf fields.
