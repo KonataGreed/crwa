@@ -5,7 +5,6 @@ module Crwa
   module CR
     STICKER_FILTER = "scale=512:512:force_original_aspect_ratio=decrease,fps=15,format=rgba,pad=512:512:-1:-1:color=0x00000000"
 
-    # Runs ffmpeg and raises with its last error line when it fails. Termux: pkg install ffmpeg
     def ffmpeg(args : Array(String)) : Nil
       err = IO::Memory.new
       status = Process.run("ffmpeg", ["-y", "-nostdin", "-loglevel", "error"] + args, error: err)
@@ -15,7 +14,6 @@ module Crwa
       raise "ffmpeg not found, install it first (Termux: pkg install ffmpeg)"
     end
 
-    # Image, GIF or video to a 512x512 WebP sticker. Videos are cut to the first seconds
     def to_sticker(input : String, target : String, seconds : Int32 = 8) : String
       raise ArgumentError.new("file not found: #{input}") unless File.exists?(input)
       ffmpeg(["-i", input, "-t", seconds.to_s, "-vf", STICKER_FILTER, "-c:v", "libwebp",
@@ -23,7 +21,6 @@ module Crwa
       target
     end
 
-    # Any audio or video to an Ogg/Opus voice note. seconds cuts it to that length
     def to_voice(input : String, target : String, seconds : Int32? = nil) : String
       raise ArgumentError.new("file not found: #{input}") unless File.exists?(input)
       limit = seconds ? ["-t", seconds.to_s] : [] of String
@@ -31,7 +28,6 @@ module Crwa
       target
     end
 
-    # Length in whole seconds of an Ogg/Opus file, 0 when it cannot be read
     def ogg_seconds(data : Bytes) : Int32
       index = data.size - 14
       while index >= 0
@@ -46,8 +42,6 @@ module Crwa
       0
     end
 
-    # Adds the pack name and author that WhatsApp shows for a sticker (EXIF chunk in the WebP).
-    # Returns the data unchanged when it is not a WebP it understands
     def sticker_exif(webp : Bytes, pack : String, author : String) : Bytes
       return webp if webp.size < 20 || String.new(webp[0, 4]) != "RIFF" || String.new(webp[8, 4]) != "WEBP"
 

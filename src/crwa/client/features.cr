@@ -1,6 +1,5 @@
 module Crwa
   class Client
-    # Location pin
     def send_location(to : String, lat : Float64, lng : Float64, name : String? = nil, address : String? = nil) : String
       loc = ArmBuilder.new
       name.try { |n| loc.string_field(3, n) }
@@ -11,7 +10,6 @@ module Crwa
       send_message(to, msg.to_slice)
     end
 
-    # Contact card (vCard)
     def send_contact(to : String, name : String, phone : String) : String
       digits = phone.gsub(/\D/, "")
       vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:#{name}\nTEL;type=CELL;waid=#{digits}:+#{digits}\nEND:VCARD"
@@ -23,7 +21,6 @@ module Crwa
       send_message(to, msg.to_slice)
     end
 
-    # Text that tags people. mentions: JIDs, and the text should contain @number for each
     def send_mentions(to : String, text : String, mentions : Array(String)) : String
       ctx = ArmBuilder.new
       mentions.each { |j| ctx.string_field(15, j.includes?('@') ? j : "#{j.gsub(/\D/, "")}#{SERVER}") }
@@ -35,10 +32,9 @@ module Crwa
       send_message(to, msg.to_slice)
     end
 
-    # Disappearing messages: 0 (off), 86400 (24h), 604800 (7d), 7776000 (90d)
     def set_ephemeral(chat : String, seconds : Int32) : String
       p = ArmBuilder.new
-      p.varint_field(2, 3) # EPHEMERAL_SETTING
+      p.varint_field(2, 3)
       p.varint_field(4, seconds)
       msg = ArmBuilder.new
       msg.message_field(12, p.to_slice)
@@ -53,12 +49,10 @@ module Crwa
       request("blocklist", [WANode.new("item", {"action" => "unblock", "jid" => jid})], "set")
     end
 
-    # Profile "About" text
     def set_about(text : String)
       request("status", [WANode.new("status", content: text)], "set")
     end
 
-    # Which of these phone numbers have WhatsApp? Returns their JIDs
     def on_whatsapp(numbers : Array(String)) : Array(String)
       list = numbers.map { |n| WANode.new("user", content: [WANode.new("contact", content: "+#{n.gsub(/\D/, "")}")]) }
       query = WANode.new("usync",
@@ -75,7 +69,6 @@ module Crwa
       !on_whatsapp([number]).empty?
     end
 
-    # Group name and size from an invite link, without joining
     def group_from_link(link : String) : Group
       code = link.split('/').last
       response = request(GROUPS, [WANode.new("invite", {"code" => code})], "get", "g.us")

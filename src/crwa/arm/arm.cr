@@ -11,7 +11,6 @@ module Crwa
       io.to_slice.dup
     end
 
-    # Wire type 2 field (bytes or nested message)
     def self.bytes_field(field : Int32, data : Bytes) : Bytes
       io = IO::Memory.new
       io.write(varint((field << 3) | 2))
@@ -34,7 +33,6 @@ module Crwa
       {result, pos}
     end
 
-    # Returns length-delimited (wire type 2) fields by field number
     def self.decode(data : Bytes) : Hash(Int32, Bytes)
       fields = {} of Int32 => Bytes
       pos = 0
@@ -59,7 +57,6 @@ module Crwa
       fields
     end
 
-    # All scalar fields: bytes (wire 2) or varint (wire 0)
     def self.fields(data : Bytes) : Hash(Int32, Bytes | UInt64)
       fields = {} of Int32 => Bytes | UInt64
       pos = 0

@@ -1,6 +1,5 @@
 module Crwa
   class Client
-    # Any image, GIF or video: converts it to a WebP sticker (needs ffmpeg) and sends it
     def send_sticker_from(to : String, path : String) : String
       target = File.tempname("crwa_sticker", ".webp")
       begin
@@ -11,7 +10,6 @@ module Crwa
       end
     end
 
-    # Any audio or video: converts it to an Ogg/Opus voice note (needs ffmpeg) and sends it
     def send_voice_from(to : String, path : String) : String
       target = File.tempname("crwa_voice", ".ogg")
       begin
@@ -22,8 +20,6 @@ module Crwa
       end
     end
 
-    # WhatsApp has no sticker that carries sound. This sends the sticker and then a voice note
-    # right after it, so they arrive together. Both files can be in any format ffmpeg reads
     def send_sticker_with_voice(to : String, sticker : String, audio : String,
                                 gap : Time::Span = 700.milliseconds) : {String, String}
       sticker_id = File.extname(sticker).downcase == ".webp" ? send_sticker(to, sticker) : send_sticker_from(to, sticker)
@@ -32,10 +28,6 @@ module Crwa
       {sticker_id, voice_id}
     end
 
-    # Real WhatsApp sound sticker: the sticker plays a short clip when tapped.
-    # sticker and audio can be any file ffmpeg reads (a .webp sticker is sent as it is).
-    # pack and author are the names WhatsApp shows for the sticker. max_seconds cuts the audio.
-    # dual also includes the plain sticker for clients that do not know sound stickers
     def send_sound_sticker(to : String, sticker : String, audio : String, max_seconds : Int32 = 10,
                            pack : String? = nil, author : String? = nil, dual : Bool = true) : String
       raise ArgumentError.new("max_seconds must be positive") unless max_seconds > 0
@@ -59,7 +51,6 @@ module Crwa
       end
     end
 
-    # Same with bytes already in memory: a WebP sticker and an Ogg/Opus clip
     def send_sound_sticker_data(to : String, webp : Bytes, ogg : Bytes, dual : Bool = true) : String
       seconds = CR.ogg_seconds(ogg)
       raise ArgumentError.new("the audio is not a valid Ogg/Opus file") if seconds < 1
@@ -75,9 +66,6 @@ module Crwa
     end
   end
 
-  # Builds the protobuf of a WhatsApp sound sticker.
-  # Message.audioStickerMessage (134) wraps a Message whose stickerMessage (26) carries the
-  # AudioMessage in its field 26. With dual the same sticker without audio goes in stickerMessage (26)
   module SoundSticker
     def self.message(image : Uploaded, sound : Uploaded, seconds : Int32, animated : Bool, dual : Bool = true) : Bytes
       clip = ArmBuilder.new

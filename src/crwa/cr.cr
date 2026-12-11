@@ -2,9 +2,9 @@ require "random/secure"
 require "./throttle"
 require "./helpers"
 require "./convert"
+require "./pb"
 
 module Crwa
-  # Helper toolkit, reachable as cr.function (e.g. cr.jid("595..."), cr.bold("hi"))
   module CR
     extend self
 
@@ -36,9 +36,7 @@ module Crwa
       "application/json" => "json", "text/plain" => "txt", "text/csv" => "csv",
     }
 
-    # JIDs
 
-    # Phone number or JID to a full JID. Numbers become user JIDs
     def jid(value : String) : String
       return value if value.includes?('@')
       digits = value.gsub(/\D/, "")
@@ -58,7 +56,6 @@ module Crwa
       value.match(/:(\d+)@/).try(&.[1].to_i) || 0
     end
 
-    # JID without the device part
     def bare(value : String) : String
       value.sub(/:\d+@/, "@")
     end
@@ -91,13 +88,11 @@ module Crwa
       (8..15).includes?(value.gsub(/\D/, "").size)
     end
 
-    # Text
 
     def mention(value : String) : String
       "@#{user(value)}"
     end
 
-    # JIDs of every @number found in a text
     def mentioned_jids(text : String) : Array(String)
       list = [] of String
       text.scan(/@(\d{5,20})/) { |m| list << "#{m[1]}#{USER_SERVER}" }
@@ -136,7 +131,6 @@ module Crwa
       items.map_with_index(1) { |item, i| "#{i}. #{item}" }.join('\n')
     end
 
-    # "*key*: value" lines
     def pairs(data : Hash(String, String)) : String
       data.map { |key, value| "#{bold(key)}: #{value}" }.join('\n')
     end
@@ -146,7 +140,6 @@ module Crwa
       text[0, Math.max(size - tail.size, 0)] + tail
     end
 
-    # Splits long text into parts of at most size characters, cutting at line breaks or spaces
     def chunk(text : String, size : Int32 = 4000) : Array(String)
       raise ArgumentError.new("size must be positive") unless size > 0
       parts = [] of String
@@ -168,16 +161,13 @@ module Crwa
       list
     end
 
-    # Commands
 
-    # Splits arguments by spaces, keeping "quoted text" together
     def split_args(text : String) : Array(String)
       args = [] of String
       text.scan(/"([^"]*)"|(\S+)/) { |m| args << (m[1]? || m[2]) }
       args
     end
 
-    # "!Name a "b c"" => {"name", ["a", "b c"]}, nil when text is not a command
     def parse_command(text : String, prefix : String = "!") : {String, Array(String)}?
       return nil unless text.starts_with?(prefix)
       parts = split_args(text.lchop(prefix).strip)
@@ -185,7 +175,6 @@ module Crwa
       {name.downcase, parts}
     end
 
-    # Numbers and time
 
     def human_size(bytes : Int) : String
       units = ["B", "KB", "MB", "GB", "TB"]
@@ -220,7 +209,6 @@ module Crwa
       time.to_s(format)
     end
 
-    # Files
 
     def mime_for(path : String, default : String = "application/octet-stream") : String
       MIME.fetch(File.extname(path).downcase, default)
@@ -231,23 +219,19 @@ module Crwa
       EXTENSIONS[base]? || base.split('/')[1]? || "bin"
     end
 
-    # Strips directories and odd characters from a name that came from another person
     def safe_filename(name : String, fallback : String = "file") : String
       base = File.basename(name.gsub('\\', '/'))
       clean = base.gsub(/[^\w.\- ]/, "_").lstrip('.').strip
       clean.empty? ? fallback : clean
     end
 
-    # Flow
 
-    # Block result, or default when it raises
     def safe(default = nil)
       yield
     rescue
       default
     end
 
-    # Runs the block until it succeeds, waiting longer after each failure
     def with_retry(times : Int32 = 3, delay : Time::Span = 1.second)
       attempt = 0
       loop do
@@ -261,12 +245,10 @@ module Crwa
       end
     end
 
-    # Random human-like pause
     def pause(min : Float64 = 0.5, max : Float64 = 1.5) : Nil
       sleep((min + Random.rand * (max - min)).seconds)
     end
 
-    # How long a person would take to type the text
     def typing_time(text : String, chars_per_second : Float64 = 25.0) : Time::Span
       (text.size / chars_per_second).clamp(0.8, 6.0).seconds
     end
@@ -281,6 +263,22 @@ module Crwa
 
     def throttle(gap : Time::Span = 1.second) : Throttle
       Throttle.new(gap)
+    end
+
+    def pb : Pb
+      Pb.new
+    end
+
+    def pb(&block : Pb ->) : Pb
+      Pb.build(&block)
+    end
+
+    def pb(fields : Hash) : Pb
+      Pb.from(fields)
+    end
+
+    def unpb(data : Bytes) : Array(PbField)
+      Pb.parse(data)
     end
   end
 end

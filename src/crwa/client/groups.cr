@@ -42,7 +42,6 @@ module Crwa
       @groups.delete(jid)
     end
 
-    # action: "add", "remove", "promote" o "demote"
     def update_participants(jid : String, action : String, members : Array(String))
       people = members.map { |m| WANode.new("participant", {"jid" => m.includes?('@') ? m : "#{m.gsub(/\D/, "")}#{SERVER}"}) }
       request(GROUPS, [WANode.new(action, content: people)], "set", jid)
@@ -57,7 +56,6 @@ module Crwa
       Group.new(id.includes?('@') ? id : "#{id}@g.us", node.attrs["subject"]? || "", people)
     end
 
-    # Returns content, whether device-identity is needed, and the devices that received the sender key
     private def group_content(group : String, message : Bytes, mediatype : String?) : {Array(WANode), Bool, Array(String)}
       members = group_info(group).participants.map(&.jid)
       devices = ready_devices(fetch_devices(members))

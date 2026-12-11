@@ -4,7 +4,6 @@ require "../arm/arm"
 
 module Crwa
   module Cert
-    # true = reject servers whose leaf signature fails
     class_property strict : Bool = false
     def self.verify(chain : Bytes, static : Bytes, pin_path : String) : Nil
       fields = Arm.fields(chain)

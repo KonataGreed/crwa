@@ -52,7 +52,6 @@ module Crwa
       save
     end
 
-    # Distribution message with the current state of our chain
     def distribution(group : String) : Bytes
       key = own(group)
       b = ArmBuilder.new

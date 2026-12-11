@@ -1,5 +1,4 @@
 module Crwa
-  # Runs several accounts (main bot + sub-bots), one session file each
   class Manager
     getter bots = {} of String => Client
 
@@ -11,7 +10,6 @@ module Crwa
       "#{@dir}/#{name.gsub(/[^\w-]/, "_")}.json"
     end
 
-    # Creates a client. Set its callbacks, then call start
     def add(name : String, phone : String? = nil, browser : Browser = Browsers::CHROME) : Client
       raise "bot #{name} already exists" if @bots.has_key?(name)
       c = Client.new(path(name))
@@ -20,13 +18,11 @@ module Crwa
       @bots[name] = c
     end
 
-    # Connects in its own fiber
     def start(name : String)
       c = @bots[name]
       spawn { c.connect }
     end
 
-    # Loads and starts every saved session
     def restore(&block : String, Client ->)
       Dir.glob("#{@dir}/*.json").each do |file|
         name = File.basename(file, ".json")
@@ -41,13 +37,11 @@ module Crwa
       @bots.delete(name).try &.disconnect
     end
 
-    # Stops the bot and deletes its session files
     def remove(name : String)
       stop(name)
       Dir.glob("#{path(name)}*").each { |f| File.delete(f) }
     end
 
-    # Keeps the main fiber alive
     def run
       sleep
     end

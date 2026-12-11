@@ -125,7 +125,6 @@ module Crwa
       @on_code = block
     end
 
-    # Phone number with country code, digits only
     def pair_phone(phone : String)
       @phone = phone.gsub(/\D/, "")
     end
@@ -230,3 +229,7 @@ require "./client/features"
 
 require "./client/more"
 require "./client/toolkit"
+require "./client/polls"
+require "./client/lid"
+require "./client/channels"
+require "./client/history"

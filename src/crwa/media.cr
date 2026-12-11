@@ -4,7 +4,6 @@ require "./crypto/crypto"
 require "./cr"
 
 module Crwa
-  # Field number of each value inside the media message (url is always 1)
   record Layout, msg : Int32, mime : Int32, sha : Int32, len : Int32, key : Int32,
     enc : Int32, path : Int32, caption : Int32? = nil, name : Int32? = nil
 
@@ -20,8 +19,7 @@ module Crwa
 
   record Media, kind : Symbol, mimetype : String, key : Bytes,
     path : String, filename : String?, url : String = "", flag : Bool = false do
-    INFO = {:image => "Image", :sticker => "Image", :video => "Video", :audio => "Audio", :document => "Document"}
-    # voice note (audio), GIF (video) or animated (sticker)
+    INFO = {:image => "Image", :sticker => "Image", :video => "Video", :audio => "Audio", :document => "Document", :history => "History"}
     def voice?; kind == :audio && flag; end
     def gif?; kind == :video && flag; end
     def animated?; kind == :sticker && flag; end
@@ -34,7 +32,6 @@ module Crwa
       Encrypted.new(data, key, Crypto.sha256(plain), Crypto.sha256(data))
     end
 
-    # Downloads and decrypts the file
     def download : Bytes
       link = url.empty? ? "https://mmg.whatsapp.net#{path}" : url
       res = HTTP::Client.get(link, HTTP::Headers{"Origin" => "https://web.whatsapp.com"})
@@ -42,12 +39,10 @@ module Crwa
       decrypt(res.body.to_slice)
     end
 
-    # File extension for the mimetype, without the dot
     def extension : String
       CR.extension_for(mimetype)
     end
 
-    # Downloads into dir and returns the saved path. The name from the sender is sanitized
     def save(dir : String = ".", name : String? = nil) : String
       Dir.mkdir_p(dir)
       file = File.join(dir, CR.safe_filename(name || filename || "#{Random::Secure.hex(6)}.#{extension}"))

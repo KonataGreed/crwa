@@ -139,3 +139,26 @@ c.disconnect
 c.logout
 c.connect
 manager.run
+
+c.send_poll("1", "q", ["a", "b"], 1)
+c.send_pb("1") { |m| m.str(1, "x") }
+c.send_pb("1", cr.pb({1 => "x"}))
+c.lid_for("595000000000")
+c.phone_for("1@lid")
+c.lids
+c.fetch_lids(["595000000000"])
+c.follow_channel("1@newsletter")
+c.unfollow_channel("1@newsletter")
+c.channel_info("1@newsletter")
+c.create_channel("n", "d")
+c.channel?("1@newsletter")
+
+c.history = true
+c.name_for("595000000000")
+c.on_history do |h|
+  puts h.kind, h.progress, h.names.size
+  h.chats.each do |chat|
+    puts chat.id
+    chat.messages.each { |m| puts m.id, m.chat, m.sender, m.from_me, m.text, m.time, m.media.try(&.kind) }
+  end
+end

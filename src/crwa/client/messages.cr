@@ -13,6 +13,8 @@ module Crwa
     end
 
     private def handle_message(node : WANode)
+      learn_lids(node)
+      learn_name(node)
       from = node.attrs["from"]
       encs = children(node).select { |n| n.tag == "enc" }
       return send_ack(node) if encs.empty? || from.ends_with?("@broadcast")
@@ -66,7 +68,6 @@ module Crwa
       attrs
     end
 
-    # Strips the wrappers: own-device copy, ephemeral, view once, sound sticker...
     private def unwrap(data : Bytes) : Hash(Int32, Bytes)
       msg = Arm.decode(data)
       if sent = msg[31]?
@@ -97,6 +98,7 @@ module Crwa
 
     private def emit_message(node : WANode, plain : Bytes)
       msg = unwrap(plain)
+      return if history_notice(msg)
       media, caption = parse_media(msg)
       text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption
       return unless text || media

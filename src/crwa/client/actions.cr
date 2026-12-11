@@ -22,7 +22,6 @@ module Crwa
       send_node(WANode.new("presence", {"type" => "subscribe", "to" => jid}))
     end
 
-    # state: "composing" or "paused"; voice: true for "recording audio"
     def send_chat_state(chat : String, state : String = "composing", voice : Bool = false)
       attrs = voice && state == "composing" ? {"media" => "audio"} : {} of String => String
       send_node(WANode.new("chatstate", {"to" => chat}, [WANode.new(state, attrs)]))

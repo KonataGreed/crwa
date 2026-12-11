@@ -7,7 +7,6 @@ module Crwa
     @pending = {} of String => Channel(WANode)
     @sent = {} of String => Sent
 
-    # Accepts a number ("595...") or a JID. Returns the message id
     def send_text(to : String, text : String) : String
       message = ArmBuilder.new
       message.string_field(1, text)
@@ -18,14 +17,20 @@ module Crwa
       send_text(msg.chat, text)
     end
 
-    def send_message(to : String, message : Bytes, type : String = "text", mediatype : String? = nil, extra : Hash(String, String) = {} of String => String) : String
+    def send_message(to : String, message : Bytes, type : String = "text", mediatype : String? = nil, extra : Hash(String, String) = {} of String => String, nodes : Array(WANode) = [] of WANode) : String
       chat = to.includes?('@') ? to : "#{to.gsub(/\D/, "")}#{SERVER}"
       id = "3EB0" + Random::Secure.hex(9).upcase
       @sent[id] = Sent.new(chat, message, type, mediatype)
       @sent.shift if @sent.size > SENT_LIMIT
 
       attrs = {"to" => chat, "type" => type, "id" => id}.merge(extra)
-      if chat.ends_with?("@g.us")
+      if chat.ends_with?("@newsletter")
+        plain_attrs = {} of String => String
+        mediatype.try { |m| plain_attrs["mediatype"] = m }
+        content = [WANode.new("plaintext", plain_attrs, message)]
+        prekey = false
+        pending = [] of String
+      elsif chat.ends_with?("@g.us")
         content, prekey, pending = group_content(chat, message, mediatype)
       else
         devices = devices_for(chat)
@@ -34,6 +39,7 @@ module Crwa
         pending = [] of String
       end
       content << WANode.new("device-identity", content: device_identity) if prekey
+      content.concat(nodes)
       send_node(WANode.new("message", attrs, content))
       sender_keys.mark_shared(chat, pending) unless pending.empty?
       id
@@ -68,7 +74,6 @@ module Crwa
       ready_devices(fetch_devices(users))
     end
 
-    # Drops this device and those without an available session
     private def ready_devices(devices : Array(String)) : Array(String)
       devices = devices.reject { |d| mine?(d) && device_of(d) == device_of(@jid) }
       create_sessions(devices.reject { |d| store.session?(d) })
@@ -81,7 +86,6 @@ module Crwa
       WANode.new("enc", attrs, data)
     end
 
-    # With chat set, your other devices receive the own copy
     private def envelope(device : String, chat : String?, message : Bytes) : Bytes
       return message unless chat && mine?(device)
       sent = ArmBuilder.new
@@ -129,7 +133,6 @@ module Crwa
       children(child(response, "list")).each { |user| create_session(user.attrs["jid"], user) }
     end
 
-    # user carries identity, skey and optionally key (one-time prekey)
     private def create_session(jid : String, user : WANode)
       skey = child(user, "skey") || return
       identity = bytes_of(user, "identity")

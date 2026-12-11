@@ -6,7 +6,6 @@ module Crwa
   module XEdDSA
     NONCE_PREFIX = Bytes.new(32, 0xFE_u8)
 
-    # Edwards public key from the X25519 private key (sign bit forced to even)
     def self.public_from_private(priv32 : Bytes) : {Ed25519::Point, BigInt}
       a0 = Ed25519.bytes_to_int(priv32)
       point = Ed25519.scalar_mult(a0, Ed25519.base)
@@ -46,7 +45,6 @@ module Crwa
       out.to_slice
     end
 
-    # pub_u: X25519 public key (Montgomery u coordinate), 32 bytes
     def self.verify(pub_u : Bytes, msg : Bytes, sig : Bytes) : Bool
       raise "signature must be 64 bytes" if sig.size != 64
       u = Ed25519.bytes_to_int(pub_u)

@@ -1,5 +1,4 @@
 module Crwa
-  # Tiny logger. Set CRWA_LOG=debug|info|warn|error|off (default: info)
   module Trace
     LEVELS = {"debug" => 0, "info" => 1, "warn" => 2, "error" => 3, "off" => 9}
     class_property level : Int32 = LEVELS[ENV["CRWA_LOG"]?.try(&.downcase) || "info"]? || 1

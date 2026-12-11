@@ -10,7 +10,6 @@ module Crwa
 
     @media_conn : MediaConn?
 
-    # Sends a file from disk. The type is guessed from the extension unless kind is given
     def send_file(to : String, path : String, caption : String? = nil, kind : Symbol? = nil,
                   voice : Bool = false, gif : Bool = false) : String
       send_media(to, read_bytes(path), CR.mime_for(path), caption, kind, File.basename(path), voice, gif)
@@ -32,7 +31,6 @@ module Crwa
       send_file(to, path, caption, :document)
     end
 
-    # Sends bytes already in memory. voice: audio as voice note, gif: looping video, animated: animated sticker
     def send_media(to : String, data : Bytes, mimetype : String, caption : String? = nil,
                    kind : Symbol? = nil, filename : String? = nil, voice : Bool = false,
                    gif : Bool = false, animated : Bool = false) : String

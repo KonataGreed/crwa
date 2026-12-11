@@ -1,5 +1,4 @@
 module Crwa
-  # Spaces out sends so bulk messaging looks human. Usage: throttle.wait before each send
   class Throttle
     def initialize(@gap : Time::Span = 1.second)
       @last = Time.instant - @gap
@@ -15,14 +14,12 @@ module Crwa
     end
   end
 
-  # Per-key cooldown, e.g. one command use per user every few seconds
   class Cooldown
     def initialize(@span : Time::Span = 5.seconds)
       @last = {} of String => Time::Instant
       @lock = Mutex.new
     end
 
-    # True and starts the cooldown when the key is free, false while it is cooling down
     def ready?(key : String) : Bool
       @lock.synchronize do
         now = Time.instant
@@ -45,7 +42,6 @@ module Crwa
       end
     end
 
-    # Drops finished cooldowns so the table does not grow forever. Returns how many were removed
     def purge : Int32
       @lock.synchronize do
         now = Time.instant
@@ -55,7 +51,6 @@ module Crwa
       end
     end
 
-    # Keys currently stored, finished or not
     def size : Int32
       @lock.synchronize { @last.size }
     end

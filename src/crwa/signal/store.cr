@@ -167,7 +167,6 @@ module Crwa
       @sessions.has_key?(jid)
     end
 
-    # Starts a session (X3DH) from the other device's public keys
     def create(jid : String, identity : Bytes, signed : Bytes, skey_id : UInt32,
                one_time : Bytes?, pre_id : UInt32?)
       base_priv, base_pub = keypair

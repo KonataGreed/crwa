@@ -63,8 +63,6 @@ module Crwa
       Trace.info "Code accepted, waiting for pair-success..."
     end
 
-    # Protobuf: ADVSignedDeviceIdentityHMAC { 1=details, 2=hmac }
-    # ADVSignedDeviceIdentity { 1=details, 2=accountSignatureKey, 3=accountSignature, 4=deviceSignature }
     private def handle_pair_success(node : WANode, ps : WANode)
       hmac_bytes = bytes_of(ps, "device-identity")
       hmac_fields = Arm.decode(hmac_bytes)
@@ -113,7 +111,6 @@ module Crwa
       Trace.info "Linked! Session saved."
     end
 
-    # ADVDeviceIdentity: field 3 = keyIndex (all earlier fields are varints)
     private def key_index(data : Bytes) : UInt64
       pos = 0
       read = -> do

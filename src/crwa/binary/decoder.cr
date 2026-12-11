@@ -90,7 +90,6 @@ module Crwa
       b
     end
 
-    # Returns String | Bytes | Array(WANode) | Nil
     def read(as_string : Bool) : String | Bytes | Array(WANode) | Nil
       tag = read_byte
       case tag
@@ -110,14 +109,14 @@ module Crwa
         len = read_int32
         b = read_bytes_raw(len)
         as_string ? String.new(b) : b
-      when 236, 237, 238, 239 # Dictionary0..3
+      when 236, 237, 238, 239
         i = read_int8
         Tokens::DOUBLE[tag - 236][i]
-      when 250 # JID_PAIR
+      when 250
         user = read(true)
         server = read(true)
         user ? "#{user}@#{server}" : server.to_s
-      when 247 # AD_JID
+      when 247
         agent = read_byte
         device = read_byte
         user = read(true)

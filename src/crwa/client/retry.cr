@@ -4,7 +4,6 @@ module Crwa
 
     @retries = Hash(String, Int32).new(0)
 
-    # We could not decrypt: ask the sender to resend with fresh keys
     private def send_retry(node : WANode)
       id = node.attrs["id"]
       count = (@retries[id] += 1)
@@ -25,7 +24,6 @@ module Crwa
       ]))
     end
 
-    # Someone could not decrypt what we sent: resend to that device only
     private def handle_retry(node : WANode)
       info = child(node, "retry") || return
       id = info.attrs["id"]

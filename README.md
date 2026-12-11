@@ -14,16 +14,17 @@ WhatsApp Web (multi-device) library for Crystal. Runs fine on Termux.
 
 ## Install
 
-    pkg install crystal shards libqrencode openssl
+    pkg install crystal shards
     shards install
 
-`postinstall` builds `src/crwa/crypto/gcm.c` with `cc`. QR codes need `libqrencode`.
+Nothing else gets compiled or downloaded: the QR code and AES-GCM are written in Crystal, and Crystal itself
+already brings OpenSSL. The only optional extra is `ffmpeg`, for sticker and voice conversions.
 
 ## Client
 
 Sending: `send_text`, `reply`, `reply_quoted`, `send_long`, `send_self`, `broadcast`, `send_mentions`,
 `send_location`, `send_contact`, `send_image`, `send_video`, `send_audio`, `send_voice`, `send_gif`,
-`send_sticker`, `send_sticker_from`, `send_voice_from`, `send_sound_sticker`, `send_sticker_with_voice`, `send_document`, `send_file`, `send_media`, `send_message` (raw protobuf).
+`send_sticker`, `send_sticker_from`, `send_voice_from`, `send_sound_sticker`, `send_sticker_with_voice`, `send_document`, `send_file`, `send_media`, `send_poll`, `send_pb`, `send_message` (raw bytes).
 
 Messages: `edit_message`, `delete_message`, `react`, `mark_read`, `set_ephemeral`.
 
@@ -38,6 +39,12 @@ Presence: `send_presence`, `subscribe_presence`, `send_chat_state`, `typing`, `s
 Groups: `groups`, `group_info`, `create_group`, `leave_group`, `set_subject`, `set_description`,
 `set_announce`, `set_locked`, `update_participants`, `add_members`, `kick`, `promote`, `demote`,
 `members`, `admins`, `admin?`, `invite_link`, `revoke_invite_link`, `join_group`, `group_from_link`.
+
+Channels: `follow_channel`, `unfollow_channel`, `channel_info`, `create_channel`. Sending text to a
+`...@newsletter` JID works like any other chat.
+
+LID: `lid_for(phone)`, `phone_for(lid)`, `lids`, `fetch_lids`. The map is also filled from incoming messages
+and saved next to the session as `<session>.lids`.
 
 Account: `me`, `connected?`, `browser=`, `set_about`, `profile_picture`, `on_whatsapp`, `block`,
 `unblock`, `blocklist`, `logout`, `disconnect`.
@@ -97,7 +104,31 @@ Helpers available anywhere as `cr.<function>`:
 - Files: `mime_for`, `extension_for`, `safe_filename`
 - Flow: `safe`, `with_retry`, `pause`, `typing_time`, `message_id`, `cooldown`, `throttle`
 - More text: `parse_duration` ("1h30m"), `with_commas`, `plural`, `progress_bar`, `strip_format`
+- Messages from scratch: `pb`, `unpb` (see below)
 - Conversion (needs `ffmpeg`): `to_sticker`, `to_voice`, `ogg_seconds`, `sticker_exif`, `ffmpeg`
+
+## cr.pb, your own messages
+
+`cr.pb` is a small protobuf writer. You give field numbers, so a message that the library does not know
+(a button, a list, whatever WhatsApp adds next week) can be built in the command itself:
+
+    body = cr.pb do |m|
+      m.str(1, "Pick one")
+      m.msg(2, cr.pb.str(1, "Yes").int(2, 1))
+    end
+    client.send_pb(chat, body)
+
+    client.send_pb(chat) { |m| m.str(1, "plain text") }
+    client.send_pb(chat, cr.pb({1 => "hello", 7 => {1 => true}}))   # hashes work too, nesting included
+
+Writers: `int`, `sint`, `bool`, `str`, `bytes`, `msg`, `double`, `float`, `fixed32`, `fixed64`, `packed`, and
+`put(field, value)` which picks by type (arrays repeat the field). `cr.unpb(bytes)` reads any message back
+into fields: `field.number`, `int`, `bool`, `string`, `bytes`, `message`.
+
+Polls: `client.send_poll(chat, "Best day?", ["Mon", "Fri"], 1)`; the last number is how many options a person can pick.
+
+Channels talk to WhatsApp through query ids that Meta changes now and then. They are constants
+(`MEX_FOLLOW` and friends), so if a call fails after an update, that is the first place to look.
 
 ## Configuration
 
@@ -105,16 +136,13 @@ Helpers available anywhere as `cr.<function>`:
 
 ## Development
 
-    cc -c src/crwa/crypto/gcm.c -o src/crwa/crypto/gcm.o
-    crystal build spec/api_check.cr --no-codegen
-    crystal spec spec
+    sh check.sh
 
-The first line builds the C helper (`shards install` does it for you in other projects). The second
-type-checks the whole API, the third runs the specs. Conversions need `ffmpeg`; their specs are skipped without it.
+Type-checks the whole API through `spec/api_check.cr`, runs the specs and looks for leftovers.
 
 ## Pending
 
-App state (contacts, pins, mutes), history, LID, channels, calls, polls.
+App state (contacts, pins, mutes), asking for older history later, reading poll votes, media in channels, calls.
 
 ## Disclaimer
 
