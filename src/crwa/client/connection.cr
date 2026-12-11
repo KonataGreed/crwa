@@ -103,7 +103,7 @@ module Crwa
       upload_prekeys if !@uploaded || store.prekey_count < 10
       attrs = {"to" => SERVER, "type" => "set", "xmlns" => "passive", "id" => Random::Secure.hex(8)}
       send_node(WANode.new("iq", attrs, [WANode.new("active")]))
-      dispatch { @on_connected.try &.call }
+      dispatch("on_connected") { @on_connected.try &.call }
       current = @sock
       spawn do
         while @sock == current

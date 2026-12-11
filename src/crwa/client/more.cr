@@ -12,7 +12,7 @@ module Crwa
       actor = node.attrs["participant"]? || ""
       children(node).each do |n|
         people = children(n).select { |c| c.tag == "participant" }.map { |c| c.attrs["jid"] }
-        dispatch { @on_group_event.try &.call(GroupEvent.new(node.attrs["from"], n.tag, people, actor, n.attrs["subject"]? || "")) }
+        dispatch("on_group_event") { @on_group_event.try &.call(GroupEvent.new(node.attrs["from"], n.tag, people, actor, n.attrs["subject"]? || "")) }
       end
     end
 
