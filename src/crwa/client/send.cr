@@ -1,3 +1,4 @@
+require "../stanza"
 module Crwa
   record Sent, chat : String, message : Bytes, type : String, mediatype : String?
 
@@ -35,13 +36,11 @@ module Crwa
         content, prekey, pending = group_content(chat, message, mediatype)
       else
         devices = devices_for(target)
-        nodes, prekey = encrypt_for(devices, message, mediatype, chat)
-        content = [WANode.new("participants", content: nodes)]
+        enc_nodes, prekey = encrypt_for(devices, message, mediatype, chat)
+        content = [WANode.new("participants", content: enc_nodes)]
         pending = [] of String
       end
-      content << WANode.new("device-identity", content: device_identity) if prekey
-      content.concat(nodes)
-      send_node(WANode.new("message", attrs, content))
+      send_node(Crwa.message_stanza(attrs, content, prekey ? device_identity : nil, nodes))
       sender_keys.mark_shared(chat, pending) unless pending.empty?
       id
     end
