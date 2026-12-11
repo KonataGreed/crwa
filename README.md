@@ -1,10 +1,26 @@
+<div align="center">
+
 # crwa
 
-WhatsApp Web multi-device library for Crystal.
+**A WhatsApp Web multi-device library for Crystal.**
 
-QR generation and encryption run in Crystal, without C helpers or `libqrencode`.
+![Crystal](https://img.shields.io/badge/Crystal-000000?logo=crystal&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-## Example
+</div>
+
+crwa talks to WhatsApp Web directly over WebSocket, with no browser. QR generation and encryption are written in Crystal, so there are no C helpers and no `libqrencode`.
+
+## Install
+
+```sh
+pkg install crystal shards
+shards install
+```
+
+Requires OpenSSL. FFmpeg is optional (media conversion).
+
+## Usage
 
 ```crystal
 require "crwa"
@@ -20,15 +36,6 @@ end
 client.pair_phone("595...")
 client.connect
 ```
-
-## Install
-
-```sh
-pkg install crystal shards
-shards install
-```
-
-Requires OpenSSL. FFmpeg is optional for media conversion.
 
 ## Features
 
@@ -49,4 +56,12 @@ crystal spec spec
 
 Some media tests require FFmpeg.
 
-Unofficial project. Not affiliated with WhatsApp or Meta.
+## Disclaimer
+
+This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or Meta. "WhatsApp" and related names and marks are trademarks of their respective owners.
+
+Please don't use it for spam, stalkerware, or bulk messaging.
+
+## License
+
+MIT
