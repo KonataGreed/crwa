@@ -1,0 +1,64 @@
+[1mdiff --git a/src/crwa/client.cr b/src/crwa/client.cr[m
+[1mindex 882fd2e..b7d9e86 100644[m
+[1m--- a/src/crwa/client.cr[m
+[1m+++ b/src/crwa/client.cr[m
+[36m@@ -214,6 +214,7 @@[m [mrequire "./client/groups"[m
+ require "./client/actions"[m
+ require "./client/extras"[m
+ require "./events"[m
+[32m+[m[32mrequire "./dispatch"[m
+ [m
+ require "./client/media_send"[m
+ require "./client/stickers"[m
+[1mdiff --git a/src/crwa/client/connection.cr b/src/crwa/client/connection.cr[m
+[1mindex d4bb511..39c1734 100644[m
+[1m--- a/src/crwa/client/connection.cr[m
+[1m+++ b/src/crwa/client/connection.cr[m
+[36m@@ -103,7 +103,7 @@[m [mmodule Crwa[m
+       upload_prekeys if !@uploaded || store.prekey_count < 10[m
+       attrs = {"to" => SERVER, "type" => "set", "xmlns" => "passive", "id" => Random::Secure.hex(8)}[m
+       send_node(WANode.new("iq", attrs, [WANode.new("active")]))[m
+[31m-      @on_connected.try &.call[m
+[32m+[m[32m      dispatch("on_connected") { @on_connected.try &.call }[m
+       current = @sock[m
+       spawn do[m
+         while @sock == current[m
+[1mdiff --git a/src/crwa/client/more.cr b/src/crwa/client/more.cr[m
+[1mindex 94743bf..9976c3f 100644[m
+[1m--- a/src/crwa/client/more.cr[m
+[1m+++ b/src/crwa/client/more.cr[m
+[36m@@ -12,7 +12,7 @@[m [mmodule Crwa[m
+       actor = node.attrs["participant"]? || ""[m
+       children(node).each do |n|[m
+         people = children(n).select { |c| c.tag == "participant" }.map { |c| c.attrs["jid"] }[m
+[31m-        @on_group_event.try &.call(GroupEvent.new(node.attrs["from"], n.tag, people, actor, n.attrs["subject"]? || ""))[m
+[32m+[m[32m        dispatch("on_group_event") { @on_group_event.try &.call(GroupEvent.new(node.attrs["from"], n.tag, people, actor, n.attrs["subject"]? || "")) }[m
+       end[m
+     end[m
+ [m
+[1mdiff --git a/src/crwa/events.cr b/src/crwa/events.cr[m
+[1mindex 1fa9fb2..ac3daee 100644[m
+[1m--- a/src/crwa/events.cr[m
+[1m+++ b/src/crwa/events.cr[m
+[36m@@ -48,18 +48,18 @@[m [mmodule Crwa[m
+       end[m
+       from = node.attrs["from"][m
+       sender = node.attrs["participant"]? || from[m
+[31m-      @on_receipt.try &.call(Receipt.new(ids, from, sender, node.attrs["type"]? || "delivered"))[m
+[32m+[m[32m      dispatch("on_receipt") { @on_receipt.try &.call(Receipt.new(ids, from, sender, node.attrs["type"]? || "delivered")) }[m
+     end[m
+ [m
+     private def emit_presence(node : WANode)[m
+       seen = node.attrs["last"]?.try(&.to_i64?).try { |t| Time.unix(t) }[m
+[31m-      @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen))[m
+[32m+[m[32m      dispatch("on_presence") { @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen)) }[m
+     end[m
+ [m
+     private def emit_chat_state(node : WANode)[m
+       state = children(node).first?.try(&.tag) || return[m
+       from = node.attrs["from"][m
+[31m-      @on_chat_state.try &.call(ChatState.new(from, node.attrs["participant"]? || from, state))[m
+[32m+[m[32m      dispatch("on_chat_state") { @on_chat_state.try &.call(ChatState.new(from, node.attrs["participant"]? || from, state)) }[m
+     end[m
+   end[m
+ end[m
