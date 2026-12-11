@@ -23,7 +23,8 @@ module Crwa
       @sent[id] = Sent.new(chat, message, type, mediatype)
       @sent.shift if @sent.size > SENT_LIMIT
 
-      attrs = {"to" => chat, "type" => type, "id" => id}.merge(extra)
+      target = chat.ends_with?("@s.whatsapp.net") ? recipient(chat) : chat
+      attrs = {"to" => target, "type" => type, "id" => id}.merge(extra)
       if chat.ends_with?("@newsletter")
         plain_attrs = {} of String => String
         mediatype.try { |m| plain_attrs["mediatype"] = m }
@@ -33,7 +34,7 @@ module Crwa
       elsif chat.ends_with?("@g.us")
         content, prekey, pending = group_content(chat, message, mediatype)
       else
-        devices = devices_for(chat)
+        devices = devices_for(target)
         nodes, prekey = encrypt_for(devices, message, mediatype, chat)
         content = [WANode.new("participants", content: nodes)]
         pending = [] of String

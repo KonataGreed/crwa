@@ -1,24 +1,19 @@
+require "../lidmap"
+
 module Crwa
   class Client
-    @lid_map : Hash(String, String)?
+    @lid_map : LidMap?
 
-    private def lid_map : Hash(String, String)
-      @lid_map ||= begin
-        path = "#{@session}.lids"
-        File.exists?(path) ? Hash(String, String).from_json(File.read(path)) : {} of String => String
-      rescue
-        {} of String => String
-      end
+    private def lid_map : LidMap
+      @lid_map ||= LidMap.load("#{@session}.lids")
     end
 
     private def remember_lid(lid : String, phone : String)
-      return unless lid.ends_with?("@lid") && phone.ends_with?("@s.whatsapp.net")
+      return unless cr.lid?(lid) && cr.user?(phone)
       lid = cr.bare(lid)
       phone = cr.bare(phone)
-      return if lid_map[lid]? == phone
-      lid_map[lid] = phone
-      lid_map[phone] = lid
-      Disk.write("#{@session}.lids", lid_map.to_json)
+      return unless lid_map.learn(lid, phone)
+      Disk.write("#{@session}.lids", lid_map.pairs.to_json)
     end
 
     private def learn_lids(node : WANode)
@@ -31,6 +26,16 @@ module Crwa
         node.attrs["participant_lid"]?.try { |lid| remember_lid(lid, participant) }
       end
       node.attrs["sender_lid"]?.try { |lid| remember_lid(lid, from) }
+    end
+
+    # Address to use when sending: the LID if we already know it, otherwise the chat itself.
+    # Cache-only on purpose, so sending never waits on a network lookup.
+    def recipient(chat : String) : String
+      return chat unless cr.user?(chat)
+      if lid = lid_map[cr.bare(chat)]?
+        return lid if cr.lid?(lid)
+      end
+      chat
     end
 
     def lid_for(phone : String) : String?
@@ -46,7 +51,7 @@ module Crwa
     end
 
     def lids : Hash(String, String)
-      lid_map.select { |key, _| cr.lid?(key) }
+      lid_map.lids
     end
 
     def fetch_lids(phones : Array(String)) : Hash(String, String)
