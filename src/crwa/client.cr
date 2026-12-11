@@ -204,6 +204,7 @@ module Crwa
 end
 
 require "./client/send"
+require "./client/send_api"
 require "./client/connection"
 require "./client/pairing"
 require "./client/iq"

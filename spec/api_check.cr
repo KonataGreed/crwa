@@ -166,3 +166,23 @@ c.on_history do |h|
     chat.messages.each { |m| puts m.id, m.chat, m.sender, m.from_me, m.text, m.time, m.media.try(&.kind) }
   end
 end
+
+sent_ref = Crwa::Message.new("3EB0TEST", chat, chat, false, false, "hi", nil, Time.utc)
+c.send(chat, "hi")
+c.send(chat, "hi", mentions: [chat])
+c.send(chat, "hi", quoted: sent_ref)
+c.send(chat, "caption", image: "a.jpg")
+c.send(chat, image: "a.jpg", caption: "cap")
+c.send(chat, video: "a.mp4", gif: true)
+c.send(chat, audio: "a.ogg", voice: true)
+c.send(chat, document: "a.pdf", caption: "cap")
+c.send(chat, sticker: "a.webp")
+c.send(chat, sticker: "a.png")
+c.send(chat, location: {1.0, 2.0}, name: "n", address: "a")
+c.send(chat, contact: "595000000000", name: "n")
+c.send(chat, poll: "p", choices: ["a", "b"], selectable: 1)
+c.send(chat, "body", buttons: {"a" => "A"}, footer: "f")
+c.send(chat, "body", title: "t", button: "b", list: [Crwa::ListSection.new("S", [Crwa::ListRow.new("r", "R")])], footer: "f")
+c.send(chat, react: "🔥", on: sent_ref)
+c.send(chat, "new", edit: sent_ref)
+c.send(chat, delete: sent_ref)

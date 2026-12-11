@@ -173,6 +173,31 @@ client.on_history { |h| puts h }
 
 Chats are addressed by JID, for example `595...@s.whatsapp.net` for a person or `...@g.us` for a group.
 
+### One call: cr.send
+
+`cr.send` takes a chat and one content key, and returns the id of the message it sent.
+
+```crystal
+cr.send(jid, "Hello")
+cr.send(jid, "Hi @595...", mentions: ["595...@s.whatsapp.net"])
+cr.send(jid, "Hello", quoted: msg)
+cr.send(jid, image: "photo.jpg", caption: "Sunset")
+cr.send(jid, video: "clip.mp4", gif: true)
+cr.send(jid, audio: "note.ogg", voice: true)
+cr.send(jid, document: "file.pdf", caption: "Invoice")
+cr.send(jid, sticker: "sticker.webp")
+cr.send(jid, location: {-25.28, -57.63}, name: "Asuncion")
+cr.send(jid, contact: "595...", name: "John")
+cr.send(jid, poll: "Pizza tonight?", choices: ["Yes", "No"], selectable: 1)
+cr.send(jid, "What now?", buttons: {"ping" => "Ping"}, footer: "footer")
+cr.send(jid, "Pick one", title: "Menu", button: "Open", list: [section])
+cr.send(jid, react: "🔥", on: msg)
+cr.send(jid, "Fixed text", edit: msg)
+cr.send(jid, delete: msg)
+```
+
+Each call sends one thing. Text can go alone, or with `image`, `video` or `document` as the caption, with `buttons` and `list` as the body, and with `edit` as the new text. `quoted:` and `mentions:` only go with plain text. The `send_*` methods keep working.
+
 ### Text
 
 ```crystal

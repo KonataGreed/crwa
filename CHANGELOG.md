@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `cr.send(jid, ...)`: one call for every kind of message. Text, mentions, quoted replies, image, video, audio, document, sticker, location, contact, poll, buttons, list, reaction, edit and delete. One content key per call. The `send_*` methods stay.
+- `Crwa::Outgoing`: the rules behind `cr.send`, checked before anything reaches the socket. Specced without a connection.
+
 ## 1.0.0
 
 ### Added
