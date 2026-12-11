@@ -53,7 +53,7 @@ module Crwa
       Pb.new.msg(45, body)
     end
 
-    private def self.list_json(button_text : String, sections : Array(ListSection)) : String
+    def self.list_json(button_text : String, sections : Array(ListSection)) : String
       JSON.build do |json|
         json.object do
           json.field "title", button_text

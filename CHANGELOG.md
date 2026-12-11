@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.1
+
+### Added
+- `Crwa::Cards`: builders made with `ArmBuilder` for a channel forward context, a quote context, a text card and a list with an image header.
+- `Client#send_card`, `send_channel_card`, `send_fake_reply`, `send_menu_list` and `build_image_message`.
+
+### Changed
+- `Interactive.list_json` is public so the menu can share it.
+
+## 1.3.0
+
+### Added
+- `Message#quoted`: the message being replied to, with `id`, `sender`, `text` and `media`.
+
 ## 1.2.0
 
 ### Fixed

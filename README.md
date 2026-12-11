@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.3.0-blue)
+![Version](https://img.shields.io/badge/version-1.3.1-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -39,6 +39,7 @@ Sessions are saved to disk and restored on the next run, and if the connection d
 - [Handling events](#handling-events)
 - [Sending messages](#sending-messages)
 - [Buttons and lists](#buttons-and-lists-experimental)
+- [Cards](#cards)
 - [Groups](#groups)
 - [Communities](#communities)
 - [Commands](#commands)
@@ -285,6 +286,21 @@ end
 
 This feature is experimental because the rendering is not up to the library. WhatsApp decides what a linked device may show, and it has changed that before. If the server rejects a send you will see a warning in the log. If it accepts the message but the other phone shows nothing useful, that is WhatsApp's choice for that client. Both methods take an optional `nodes:` argument so you can attach extra stanza children while experimenting.
 
+## Cards
+
+`Crwa::Cards` builds a few message bodies with `ArmBuilder`, and the client sends them.
+
+```crystal
+context = Crwa::Cards.channel_context("120363...@newsletter", "My channel")
+
+client.send_card(chat, "Text with a channel header", context)
+client.send_channel_card(chat, "Same thing in one call", "120363...@newsletter", "My channel")
+client.send_fake_reply(chat, "The answer", "The text shown as quoted", "595...@s.whatsapp.net")
+client.send_menu_list(chat, "Pick one", "footer", "Open", sections, "assets/menu.jpg", context)
+```
+
+`send_menu_list` takes the same sections as `send_list`, plus an optional image path and context. The limit of 10 rows still applies.
+
 ## Groups
 
 ```crystal
@@ -395,7 +411,7 @@ src/crwa/
   proto/      protobuf readers and builders
   signal/     sessions and sender keys
   crypto/     Ed25519, XEdDSA, AES-GCM, HMAC, certificates
-  messages/   media, conversion, outgoing rules, buttons
+  messages/   media, conversion, outgoing rules, buttons, cards
   types/      events
   utils/      disk, logging, QR, throttling, LID map
 ```
