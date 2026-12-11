@@ -1,4 +1,5 @@
 require "./tokens"
+require "./node"
 
 module Crwa
   LIST_EMPTY  =   0
@@ -10,15 +11,6 @@ module Crwa
   BINARY32    = 254
   NIBBLE8     = 255
   HEX8        = 251
-
-  class WANode
-    property tag : String
-    property attrs : Hash(String, String)
-    property content : Bytes | Array(WANode) | String | Nil
-
-    def initialize(@tag, @attrs = {} of String => String, @content = nil)
-    end
-  end
 
   class Encoder
     def initialize

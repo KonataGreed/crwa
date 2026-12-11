@@ -1,4 +1,4 @@
-require "./media"
+require "../messages/media"
 
 module Crwa
   struct Message

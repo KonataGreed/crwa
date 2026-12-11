@@ -1,4 +1,4 @@
-require "./arm/builder"
+require "../proto/builder"
 
 module Crwa
   module Forward

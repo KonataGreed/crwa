@@ -1,4 +1,4 @@
-require "../outgoing"
+require "../messages/outgoing"
 
 module Crwa
   class Client

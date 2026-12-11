@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+### Fixed
+- Signature checks failed for keys whose Edwards sign bit is set. This affected prekeys, pairing and group sender keys.
+- A retry receipt without keys blocked the socket reader until the query timed out.
+- The binary decoder rejects negative lengths.
+
+### Changed
+- Sources are grouped by role: `wabinary`, `proto`, `signal`, `crypto`, `socket`, `client`, `messages`, `types` and `utils`. `require "crwa"` works as before. Code that required internal files by path has to update them.
+- `WANode` has its own file, and retries are built with `Crwa.message_stanza`.
+
 ## 1.1.0
 
 ### Added

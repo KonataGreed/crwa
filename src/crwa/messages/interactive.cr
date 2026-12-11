@@ -1,13 +1,11 @@
-require "./pb"
-require "./arm/arm"
+require "../proto/pb"
+require "../proto/arm"
 
 module Crwa
   record Button, id : String, text : String
   record ListRow, id : String, title : String, description : String = ""
   record ListSection, title : String, rows : Array(ListRow)
 
-  # Builders for button and list messages, plus the parser for the taps coming back.
-  # They only deal with protobuf, so they can be tested without a connection.
   module Interactive
     MAX_BUTTONS = 3
     MAX_ROWS    = 10
@@ -48,7 +46,6 @@ module Crwa
       Pb.new.msg(36, body)
     end
 
-    # {id, label} when the message is a tap on a button or a list row, nil otherwise
     def self.reply(fields : Hash(Int32, Bytes)) : {String, String}?
       if raw = fields[43]?
         data = Arm.decode(raw)

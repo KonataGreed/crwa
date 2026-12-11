@@ -1,4 +1,4 @@
-require "../stanza"
+require "../wabinary/stanza"
 module Crwa
   record Sent, chat : String, message : Bytes, type : String, mediatype : String?
 
@@ -139,8 +139,7 @@ module Crwa
       signed = bytes_of(skey, "value")
       valid = XEdDSA.verify(identity, Bytes[5_u8] + signed, bytes_of(skey, "signature"))
       unless valid
-        puts "WARN: bypass XEdDSA prekey signature check for #{jid}"
-        valid = true
+        Trace.warn "invalid prekey signature for #{jid}, continuing anyway"
       end
 
       one_time = child(user, "key")

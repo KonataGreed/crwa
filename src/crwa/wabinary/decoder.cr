@@ -8,7 +8,7 @@ module Crwa
     end
 
     private def check(n : Int32)
-      raise "EOF" if @pos + n > @data.size
+      raise "EOF" if n < 0 || n > @data.size - @pos
     end
 
     private def read_byte : Int32

@@ -1,7 +1,6 @@
 require "json"
 
 module Crwa
-  # Two-way map between WhatsApp LIDs (privacy IDs) and phone-number JIDs.
   class LidMap
     getter pairs : Hash(String, String)
 
@@ -23,7 +22,6 @@ module Crwa
       @pairs[jid]?
     end
 
-    # Stores both directions. Returns true only when something changed.
     def learn(lid : String, phone : String) : Bool
       return false if @pairs[lid]? == phone && @pairs[phone]? == lid
       @pairs[lid] = phone

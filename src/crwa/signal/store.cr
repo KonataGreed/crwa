@@ -1,11 +1,11 @@
-require "../disk"
+require "../utils/disk"
 require "json"
 require "base64"
 require "openssl/cipher"
 require "random/secure"
 require "../crypto/crypto"
-require "../arm/arm"
-require "../arm/builder"
+require "../proto/arm"
+require "../proto/builder"
 
 module Crwa
   class SignalSession

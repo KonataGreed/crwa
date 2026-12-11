@@ -1,4 +1,4 @@
-require "../lidmap"
+require "../utils/lidmap"
 
 module Crwa
   class Client
@@ -28,8 +28,6 @@ module Crwa
       node.attrs["sender_lid"]?.try { |lid| remember_lid(lid, from) }
     end
 
-    # Address to use when sending: the LID if we already know it, otherwise the chat itself.
-    # Cache-only on purpose, so sending never waits on a network lookup.
     def recipient(chat : String) : String
       return chat unless cr.user?(chat)
       if lid = lid_map[cr.bare(chat)]?

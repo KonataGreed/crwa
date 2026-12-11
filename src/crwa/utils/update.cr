@@ -2,7 +2,6 @@ require "http/client"
 require "json"
 
 module Crwa
-  # Read only. Asks GitHub for the newest tag. Returns nil if it cannot tell.
   def self.latest_version : String?
     response = HTTP::Client.get("https://api.github.com/repos/KonataGreed/crwa/tags?per_page=1", HTTP::Headers{"Accept" => "application/vnd.github+json"})
     return nil unless response.success?
@@ -12,7 +11,6 @@ module Crwa
     nil
   end
 
-  # Returns the newer version if there is one, otherwise nil. Never installs anything.
   def self.check_update : String?
     latest = latest_version || (return nil)
     newer?(latest, VERSION) ? latest : nil

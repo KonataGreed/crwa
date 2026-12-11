@@ -1,6 +1,6 @@
 require "spec"
-require "../src/crwa/arm/arm"
-require "../src/crwa/arm/builder"
+require "../src/crwa/proto/arm"
+require "../src/crwa/proto/builder"
 
 describe Crwa::Arm do
   it "round-trips a bytes field" do

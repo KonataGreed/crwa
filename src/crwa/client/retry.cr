@@ -40,8 +40,8 @@ module Crwa
       attrs = {"id" => id, "type" => sent.type, "to" => group ? sent.chat : device}
       attrs["participant"] = device if group
       content = [enc_node(type, data, sent.mediatype)]
-      content << WANode.new("device-identity", content: device_identity) if type == "pkmsg"
-      send_node(WANode.new("message", attrs, content))
+      identity = type == "pkmsg" ? device_identity : nil
+      send_node(Crwa.message_stanza(attrs, content, identity, [] of WANode))
       sender_keys.unshare(sent.chat, device) if group
     end
   end

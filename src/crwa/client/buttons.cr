@@ -1,9 +1,7 @@
-require "../interactive"
+require "../messages/interactive"
 
 module Crwa
   class Client
-    # Experimental. Whether the receiving app renders these is up to WhatsApp.
-    # `nodes` lets you attach extra stanza children (a <biz> node, for example).
     def send_buttons(to : String, text : String, buttons : Array(Button), footer : String? = nil,
                      nodes : Array(WANode) = [] of WANode) : String
       message = Interactive.buttons(text, buttons, footer)

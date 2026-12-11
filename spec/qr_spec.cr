@@ -1,6 +1,6 @@
 require "spec"
 require "openssl"
-require "../src/crwa/qr"
+require "../src/crwa/utils/qr"
 
 describe Crwa::QR do
   it "builds the version 1 matrix" do

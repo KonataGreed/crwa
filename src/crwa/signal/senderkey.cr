@@ -1,10 +1,10 @@
-require "../disk"
+require "../utils/disk"
 require "json"
 require "random/secure"
 require "../crypto/crypto"
 require "../crypto/xeddsa"
-require "../arm/arm"
-require "../arm/builder"
+require "../proto/arm"
+require "../proto/builder"
 
 module Crwa
   class SenderKey

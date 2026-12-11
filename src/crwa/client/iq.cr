@@ -104,7 +104,7 @@ module Crwa
     private def handle_receipt(node : WANode)
       send_ack(node)
       if node.attrs["type"]? == "retry"
-        handle_retry(node)
+        dispatch("retry") { handle_retry(node) }
       else
         emit_receipt(node)
       end

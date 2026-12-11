@@ -1,7 +1,7 @@
 require "http/web_socket"
 require "uri"
 require "random/secure"
-require "../arm/arm"
+require "../proto/arm"
 
 module Crwa
   class Socket

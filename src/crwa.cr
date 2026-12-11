@@ -1,2 +1,2 @@
 require "./crwa/client"
-require "./crwa/update"
+require "./crwa/utils/update"

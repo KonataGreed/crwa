@@ -1,6 +1,6 @@
-require "../disk"
+require "../utils/disk"
 require "./ed25519"
-require "../arm/arm"
+require "../proto/arm"
 
 module Crwa
   module Cert

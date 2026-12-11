@@ -1,7 +1,7 @@
 require "http/client"
 require "random/secure"
-require "./crypto/crypto"
-require "./cr"
+require "../crypto/crypto"
+require "../cr"
 
 module Crwa
   record Layout, msg : Int32, mime : Int32, sha : Int32, len : Int32, key : Int32,

@@ -1,8 +1,8 @@
 require "random/secure"
-require "./throttle"
-require "./helpers"
-require "./convert"
-require "./pb"
+require "./utils/throttle"
+require "./utils/helpers"
+require "./messages/convert"
+require "./proto/pb"
 
 module Crwa
   module CR

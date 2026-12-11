@@ -49,10 +49,11 @@ module Crwa
       raise "signature must be 64 bytes" if sig.size != 64
       u = Ed25519.bytes_to_int(pub_u)
       y = ((u - 1) % Ed25519::P + Ed25519::P) % Ed25519::P * Ed25519.inv((u + 1) % Ed25519::P) % Ed25519::P
-      apub = Ed25519::Point.new(Ed25519.recover_x(y, 0), y)
+      apub = Ed25519::Point.new(Ed25519.recover_x(y, (sig[63] >> 7).to_i32), y)
 
       renc = sig[0, 32]
-      senc = sig[32, 32]
+      senc = sig[32, 32].dup
+      senc[31] &= 0x7f_u8
       r = Ed25519.decode(renc)
       s = Ed25519.bytes_to_int(senc) % Ed25519::L
 

@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -44,6 +44,8 @@ Sessions are saved to disk and restored on the next run, and if the connection d
 - [Commands](#commands)
 - [Multiple sessions](#multiple-sessions)
 - [Examples](#examples)
+- [Project layout](#project-layout)
+- [Debugging](#debugging)
 - [Tests](#tests)
 
 ## Install
@@ -374,11 +376,36 @@ Runnable files live in [`examples/`](examples):
 | `pairing.cr` | Connect with a pairing code |
 | `commands.cr` | Router, cooldown, `ask` and a help command |
 | `buttons.cr` | Buttons, lists and reading the taps |
+| `kick.cr` | Removing members from a group |
+| `communities.cr` | Listing communities and their groups |
 | `android.cr` | The experimental Android profile, QR or pairing code |
 
 ```sh
 crystal run examples/commands.cr
 crystal run examples/pairing.cr -- 595XXXXXXXXX
+```
+
+## Project layout
+
+```
+src/crwa/
+  client/     the Client class, one file per area
+  socket/     WebSocket and Noise transport
+  wabinary/   binary nodes: encoder, decoder, tokens, stanzas
+  proto/      protobuf readers and builders
+  signal/     sessions and sender keys
+  crypto/     Ed25519, XEdDSA, AES-GCM, HMAC, certificates
+  messages/   media, conversion, outgoing rules, buttons
+  types/      events
+  utils/      disk, logging, QR, throttling, LID map
+```
+
+## Debugging
+
+Set `CRWA_LOG` to `debug`, `info`, `warn`, `error` or `off`. With `debug` every node going in and out is printed, so remove private data before sharing a log.
+
+```sh
+CRWA_LOG=debug crystal run examples/qr.cr
 ```
 
 ## Tests

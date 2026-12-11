@@ -1,4 +1,4 @@
-require "../forward"
+require "../messages/forward"
 
 module Crwa
   class Client

@@ -2,8 +2,6 @@ module Crwa
   record Community, jid : String, name : String, groups : Array(String)
 
   class Client
-    # Read only. Metadata for one community, from the same w:g2 query as group_info.
-    # Groups are not filled in here; use communities for those.
     def community_info(jid : String) : Community
       response = request(GROUPS, [WANode.new("query", {"request" => "interactive"})], to: jid)
       node = child(response, "group") || raise "invalid community response"
@@ -19,8 +17,6 @@ module Crwa
       false
     end
 
-    # Read only. Lists the communities you are in, with the groups linked to each one.
-    # Linked groups are the group nodes that carry a linked_parent child with the community's jid.
     def communities : Array(Community)
       query = WANode.new("participating", content: [WANode.new("participants"), WANode.new("description")])
       response = request(GROUPS, [query], to: "g.us")

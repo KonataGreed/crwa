@@ -1,5 +1,5 @@
 require "spec"
-require "../src/crwa/outgoing"
+require "../src/crwa/messages/outgoing"
 
 describe Crwa::Outgoing do
   it "reads plain text as text" do

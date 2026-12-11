@@ -1,17 +1,4 @@
 module Crwa
-  class WANode
-    def dump : String
-      a = attrs.map { |k, v| " #{k}=#{v}" }.join
-      body = case c = content
-             when Bytes         then "[#{c.size}B #{c.hexstring[0, 16]}]"
-             when String        then c.inspect
-             when Array(WANode) then c.map(&.dump).join
-             else                    ""
-             end
-      "<#{tag}#{a}>#{body}</#{tag}>"
-    end
-  end
-
   class Client
     private def rotate_qr(pd : WANode, keys : Array(String))
       refs = children(pd).select { |n| n.tag == "ref" }.map do |n|
