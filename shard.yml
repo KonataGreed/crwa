@@ -2,3 +2,6 @@ name: crwa
 version: 1.1.0
 description: WhatsApp Web (multi-device) library for Crystal
 crystal: ">= 1.0.0"
+authors:
+  - KonataGreed <https://github.com/KonataGreed>
+repository: https://github.com/KonataGreed/crwa

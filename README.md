@@ -393,3 +393,7 @@ crystal build --no-codegen spec/api_check.cr
 ## License
 
 Copyright (c) 2026 KonataGreed
+
+## Author
+
+Made by [KonataGreed](https://github.com/KonataGreed). Repo: https://github.com/KonataGreed/crwa
