@@ -4,9 +4,11 @@ module Crwa
   module ClientPayload
     @@os_name = "crwa"
     @@platform_type = 1
+    @@os_version = "0.1"
     @@history = false
     def self.os_name=(v : String); @@os_name = v; end
     def self.platform_type=(v : Int32); @@platform_type = v; end
+    def self.os_version=(v : String); @@os_version = v; end
     def self.history=(v : Bool); @@history = v; end
     def self.app_version : Bytes
       b = ArmBuilder.new
@@ -22,7 +24,7 @@ module Crwa
       b.message_field(2, app_version)
       b.string_field(3, "000")
       b.string_field(4, "000")
-      b.string_field(5, "0.1")
+      b.string_field(5, @@os_version)
       b.string_field(6, "")
       b.string_field(7, "Desktop")
       b.string_field(8, "0.1")

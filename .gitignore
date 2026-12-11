@@ -10,4 +10,7 @@ shard.lock
 /sessions/
 /downloads/
 session*.json
+/session*
+/*_session*
+/examples/*session*
 api_check.json

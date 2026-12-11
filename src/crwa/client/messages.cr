@@ -100,7 +100,8 @@ module Crwa
       msg = unwrap(plain)
       return if history_notice(msg)
       media, caption = parse_media(msg)
-      text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption
+      picked = Interactive.reply(msg)
+      text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption || picked.try(&.[1])
       return unless text || media
 
       from = node.attrs["from"]
@@ -110,7 +111,7 @@ module Crwa
       chat = chat.sub(/:\d+@/, "@")
       time = Time.unix(node.attrs["t"].to_i64)
       message = Message.new(node.attrs["id"], chat, sender, from_me,
-        from_me && mine?(chat), text || "", media, time)
+        from_me && mine?(chat), text || "", media, time, picked.try(&.[0]))
       return if deliver_to_waiter(message)
       spawn do
         @on_message.try &.call(message)

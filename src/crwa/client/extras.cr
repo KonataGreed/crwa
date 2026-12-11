@@ -90,6 +90,7 @@ module Crwa
       @browser_name = "#{b.name} (#{b.os})"
       ClientPayload.os_name = b.os
       ClientPayload.platform_type = b.platform
+      ClientPayload.os_version = b.version.empty? ? "0.1" : b.version
     end
 
     def on_disconnect(&block : String ->)

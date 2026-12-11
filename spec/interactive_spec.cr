@@ -1,0 +1,88 @@
+require "spec"
+require "../src/crwa"
+
+private def fields_of(pb : Crwa::Pb) : Hash(Int32, Bytes)
+  Crwa::Arm.decode(pb.to_slice)
+end
+
+describe Crwa::Interactive do
+  it "builds a buttons message" do
+    buttons = [Crwa::Button.new("a", "Alpha"), Crwa::Button.new("b", "Beta")]
+    outer = Crwa::Pb.parse(Crwa::Interactive.buttons("Pick one", buttons, "footer").to_slice)
+    outer.map(&.number).should eq [42]
+
+    body = outer[0].message
+    body.find { |f| f.number == 6 }.try(&.string).should eq "Pick one"
+    body.find { |f| f.number == 7 }.try(&.string).should eq "footer"
+    body.select { |f| f.number == 9 }.size.should eq 2
+
+    first = body.find { |f| f.number == 9 }.not_nil!.message
+    first.find { |f| f.number == 1 }.try(&.string).should eq "a"
+    first.find { |f| f.number == 3 }.try(&.int).should eq 1
+  end
+
+  it "rejects bad button sets" do
+    one = Crwa::Button.new("a", "A")
+    expect_raises(ArgumentError) { Crwa::Interactive.buttons("hi", [] of Crwa::Button) }
+    expect_raises(ArgumentError) { Crwa::Interactive.buttons("hi", [one, one]) }
+    expect_raises(ArgumentError) { Crwa::Interactive.buttons("", [one]) }
+    four = (1..4).map { |i| Crwa::Button.new("id#{i}", "B#{i}") }
+    expect_raises(ArgumentError) { Crwa::Interactive.buttons("hi", four) }
+  end
+
+  it "builds a list message" do
+    rows = [Crwa::ListRow.new("tea", "Tea", "Hot"), Crwa::ListRow.new("coffee", "Coffee")]
+    pb = Crwa::Interactive.list("Menu", "Pick one", "Open", [Crwa::ListSection.new("Drinks", rows)], "footer")
+    outer = Crwa::Pb.parse(pb.to_slice)
+    outer.map(&.number).should eq [36]
+
+    body = outer[0].message
+    body.find { |f| f.number == 1 }.try(&.string).should eq "Menu"
+    body.find { |f| f.number == 3 }.try(&.string).should eq "Open"
+    body.find { |f| f.number == 7 }.try(&.string).should eq "footer"
+
+    section = body.find { |f| f.number == 5 }.not_nil!.message
+    section.find { |f| f.number == 1 }.try(&.string).should eq "Drinks"
+    section.select { |f| f.number == 2 }.size.should eq 2
+  end
+
+  it "rejects empty or oversized lists" do
+    expect_raises(ArgumentError) { Crwa::Interactive.list("t", "x", "b", [] of Crwa::ListSection) }
+    expect_raises(ArgumentError) do
+      Crwa::Interactive.list("t", "x", "b", [Crwa::ListSection.new("empty", [] of Crwa::ListRow)])
+    end
+    rows = (1..11).map { |i| Crwa::ListRow.new("r#{i}", "Row #{i}") }
+    expect_raises(ArgumentError) { Crwa::Interactive.list("t", "x", "b", [Crwa::ListSection.new("s", rows)]) }
+  end
+
+  it "reads a button tap" do
+    tap = Crwa::Pb.new.msg(43, Crwa::Pb.new.str(1, "yes").str(2, "Yes"))
+    Crwa::Interactive.reply(fields_of(tap)).should eq({"yes", "Yes"})
+  end
+
+  it "reads a list row tap" do
+    row = Crwa::Pb.new.str(1, "tea")
+    tap = Crwa::Pb.new.msg(39, Crwa::Pb.new.str(1, "Tea").msg(3, row))
+    Crwa::Interactive.reply(fields_of(tap)).should eq({"tea", "Tea"})
+  end
+
+  it "ignores messages that are not taps" do
+    Crwa::Interactive.reply(fields_of(Crwa::Pb.new.str(1, "hello"))).should be_nil
+  end
+
+  it "keeps the tapped id on the message" do
+    msg = Crwa::Message.new("1", "c@s.whatsapp.net", "s@s.whatsapp.net", false, false, "Yes", nil, Time.utc, "yes")
+    msg.button.should eq "yes"
+    plain = Crwa::Message.new("1", "c@s.whatsapp.net", "s@s.whatsapp.net", false, false, "hi", nil, Time.utc)
+    plain.button.should be_nil
+  end
+end
+
+describe Crwa::ClientPayload do
+  it "puts the OS version in the user agent" do
+    Crwa::ClientPayload.os_version = "13"
+    version = String.new(Crwa::Arm.decode(Crwa::ClientPayload.user_agent)[5])
+    Crwa::ClientPayload.os_version = "0.1"
+    version.should eq "13"
+  end
+end

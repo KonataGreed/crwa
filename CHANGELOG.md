@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.0.0
+
+### Added
+- Buttons and lists: `send_buttons`, `send_list`. Taps come back as normal messages with the id in `msg.button`. Experimental.
+- `Crwa::Interactive`, the pure protobuf builders behind them, with specs.
+- LID support: `LidMap` store, `phone_for`, `lid_for`, `lids`, `fetch_lids`, and 1:1 sends addressed to the LID when it is known.
+- Android profile (experimental): `Browsers::ANDROID_PHONE` and `ANDROID_CHROME` now send their OS version in the user agent.
+- `examples/` for QR, pairing code, commands, buttons and the Android profile.
+
+### Fixed
+- Private messages were rejected with error 479. The encrypted `<to>` nodes were sent twice, once inside `<participants>` and once directly under `<message>`. Groups were not affected.
+- README: `on_qr` hands you the raw QR text, use `Crwa::QR.print` to draw it.
+
+### Changed
+- Stanza assembly moved to `Crwa.message_stanza` so its layout can be tested.
+- Version bumped to 1.0.0.

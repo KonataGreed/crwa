@@ -26,6 +26,7 @@ c.on_message do |msg|
   puts msg.id, msg.chat, msg.sender, msg.text, msg.time, msg.number, msg.age
   puts msg.command, msg.args, msg.mentioned_jids, msg.group?, msg.broadcast?, msg.media?
   puts msg.from_me?, msg.self_chat?
+  puts msg.button
   next if router.handle(msg)
   next unless cooldown.ready?(msg.sender)
   msg.media.try do |m|
@@ -141,6 +142,9 @@ c.connect
 manager.run
 
 c.send_poll("1", "q", ["a", "b"], 1)
+c.send_buttons("1", "pick", {"a" => "A", "b" => "B"}, "footer")
+c.send_buttons("1", "pick", [Crwa::Button.new("a", "A")])
+c.send_list("1", "title", "text", "open", [Crwa::ListSection.new("s", [Crwa::ListRow.new("r", "Row", "desc")])], "footer")
 c.send_pb("1") { |m| m.str(1, "x") }
 c.send_pb("1", cr.pb({1 => "x"}))
 c.lid_for("595000000000")

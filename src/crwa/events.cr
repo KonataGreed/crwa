@@ -4,9 +4,10 @@ module Crwa
   struct Message
     getter id : String, chat : String, sender : String, text : String
     getter time : Time, media : Media?
+    getter button : String?
     getter? from_me : Bool, self_chat : Bool
 
-    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time)
+    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time, @button : String? = nil)
     end
 
     def group? : Bool

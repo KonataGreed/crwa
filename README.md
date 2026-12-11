@@ -4,10 +4,10 @@
 
 </div>
 
-crwa is a WebSockets-based Crystal library for interacting with the WhatsApp Web API.
+crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -16,24 +16,33 @@ crwa is a WebSockets-based Crystal library for interacting with the WhatsApp Web
 >
 > We discourage any stalkerware, bulk or automated messaging usage.
 
-## crwa
+## What's inside
 
-crwa does not require a browser to interface with WhatsApp Web, it does so directly using a WebSocket. The Noise handshake, Signal encryption, protobuf and QR generation are all written in Crystal.
+Most of the protocol lives in this repo, written in Crystal:
 
-- crwa supports the multi-device version of WhatsApp.
-- Sessions are saved to a JSON file and restored on the next run.
-- If the connection drops, crwa reconnects on its own.
+- the Noise handshake and the certificate checks that go with it
+- Signal sessions and group sender keys
+- the binary node codec and a small protobuf encoder/decoder
+- Ed25519, XEdDSA and AES-GCM
+- the QR renderer (`Crwa::QR`)
+
+OpenSSL is still required. The code above builds on its SHA/MD5 digests and AES ciphers, and Crystal uses it for the TLS of the WebSocket and the media downloads. FFmpeg is optional and only used to convert stickers and voice notes.
+
+Sessions are saved to disk and restored on the next run, and if the connection drops crwa reconnects on its own.
 
 ## Index
 
 - [Install](#install)
-- [Example](#example)
+- [Quick start](#quick-start)
 - [Connecting](#connecting)
+- [LID addresses](#lid-addresses)
 - [Handling events](#handling-events)
 - [Sending messages](#sending-messages)
+- [Buttons and lists](#buttons-and-lists-experimental)
 - [Groups](#groups)
 - [Commands](#commands)
 - [Multiple sessions](#multiple-sessions)
+- [Examples](#examples)
 - [Tests](#tests)
 
 ## Install
@@ -46,19 +55,11 @@ dependencies:
     github: KonataGreed/crwa
 ```
 
-Then run:
-
-```sh
-shards install
-```
-
-Then require it:
+Then run `shards install` and require it:
 
 ```crystal
 require "crwa"
 ```
-
-OpenSSL is required. FFmpeg is optional and only used to convert stickers and voice notes.
 
 On Termux:
 
@@ -66,40 +67,43 @@ On Termux:
 pkg install crystal shards ffmpeg
 ```
 
-## Example
+## Quick start
 
 ```crystal
 require "crwa"
 
 client = Crwa::Client.new("session.json")
 
-client.on_pairing_code { |code| puts code }
+client.on_qr { |qr| Crwa::QR.print(qr) }
 
 client.on_message do |msg|
   client.reply(msg, "pong") if msg.command == "ping"
 end
 
-client.pair_phone("595...")
 client.connect
 ```
 
+Scan the QR with WhatsApp > Linked devices. The next run reuses `session.json` and connects straight away.
+
 ## Connecting
 
-### Starting socket with QR-CODE
+### QR code
+
+`on_qr` gives you the raw QR text, not a picture. `Crwa::QR.print` draws it in the terminal:
 
 ```crystal
 client = Crwa::Client.new("session.json")
 
-client.on_qr { |qr| puts qr }
+client.on_qr { |qr| Crwa::QR.print(qr) }
 
 client.connect
 ```
 
-You can change the browser name with `client.browser = Crwa::Browsers::FIREFOX`.
+If you would rather render it yourself, `Crwa::QR.render(qr)` returns the string without printing it.
 
-### Starting socket with pairing code
+### Pairing code
 
-Pass the phone number with the country code, digits only. Do not include `+`, `()` or `-`.
+Pass the phone number with the country code, digits only. No `+`, spaces, `()` or `-`.
 
 ```crystal
 client = Crwa::Client.new("session.json")
@@ -110,9 +114,42 @@ client.pair_phone("595...")
 client.connect
 ```
 
-### Saving & restoring sessions
+Then open WhatsApp > Linked devices > Link with phone number and type the code.
 
-You don't want to scan the QR every time you connect. `Crwa::Client.new` takes the path of a session file. If it holds valid credentials, crwa connects without asking for a QR or a code.
+### Browser profile
+
+WhatsApp shows the linked device as a browser. Pick one before connecting:
+
+```crystal
+client.browser = Crwa::Browsers::FIREFOX
+```
+
+Available: `CHROME` (default), `FIREFOX`, `ANDROID_CHROME` and `ANDROID_PHONE`.
+
+The two Android profiles are experimental. They register the device as Android 13 and send that version in the user agent. They work with both the QR and the pairing code (see `examples/android.cr`), but WhatsApp may treat them differently from the desktop profiles, so test with a number you can afford to lose.
+
+### Sessions
+
+`Crwa::Client.new` takes the path of a session file. If it holds valid credentials, crwa connects without asking for a QR or a code.
+
+Next to it crwa keeps a few companion files: `.prekeys`, `.signal`, `.senderkeys`, `.account` and `.lids`. Back them up together and keep all of them out of git.
+
+The Noise certificate is checked on every connection and the intermediate key is pinned on first use. A bad leaf signature only logs a warning by default; set `Crwa::Cert.strict = true` to make it fatal.
+
+## LID addresses
+
+WhatsApp is moving contacts to privacy IDs that end in `@lid`. A private chat can show up as `1234@lid` instead of a phone JID, and `msg.chat` and `msg.sender` hold whatever WhatsApp sent. Replying to `msg.chat` works either way.
+
+crwa learns the phone/LID pairs from incoming messages and keeps them in `<session>.lids`:
+
+```crystal
+client.phone_for("1234@lid")      # phone JID, or nil if we haven't seen the pair yet
+client.lid_for("595...")          # LID; asks the server when it isn't cached
+client.lids                       # every pair learned so far
+client.fetch_lids(["595..."])     # force a server lookup
+```
+
+When you send to a phone number whose LID is already known, the message goes to the LID. Sending never waits on a lookup.
 
 ## Handling events
 
@@ -130,7 +167,7 @@ client.on_group_event { |e| puts "#{e.group} #{e.action}" }
 client.on_history { |h| puts h }
 ```
 
-`on_node` gives you every raw node, if you need to go lower.
+`on_node` gives you every raw node if you need to go lower.
 
 ## Sending messages
 
@@ -161,11 +198,6 @@ client.send_gif(jid, "loop.mp4")
 ```crystal
 client.send_sticker(jid, "sticker.webp")
 client.send_sticker_from(jid, "image.png")
-```
-
-Sound stickers carry audio with the sticker:
-
-```crystal
 client.send_sound_sticker(jid, "cat.png", "meow.mp3", max_seconds: 5)
 ```
 
@@ -188,7 +220,7 @@ client.send_pb(jid) do |pb|
 end
 ```
 
-### Presence & read receipts
+### Presence and read receipts
 
 ```crystal
 client.mark_read(msg)
@@ -196,6 +228,33 @@ client.send_presence(true)
 client.send_chat_state(jid, "composing")
 client.subscribe_presence(jid)
 ```
+
+## Buttons and lists (experimental)
+
+```crystal
+client.send_buttons(jid, "What now?", {"ping" => "Ping", "about" => "About"}, "footer text")
+
+drinks = Crwa::ListSection.new("Drinks", [
+  Crwa::ListRow.new("tea", "Tea", "Hot, no sugar"),
+  Crwa::ListRow.new("coffee", "Coffee"),
+])
+client.send_list(jid, "Menu", "Pick something", "Open", [drinks])
+```
+
+A message takes 1 to 3 buttons, a list takes up to 10 rows in total. Ids must be unique.
+
+When someone taps an option it arrives as a normal message: `msg.button` holds the id you gave and `msg.text` holds the label.
+
+```crystal
+client.on_message do |msg|
+  case msg.button
+  when "ping" then client.reply(msg, "pong")
+  when "tea"  then client.reply(msg, "One tea coming up")
+  end
+end
+```
+
+This feature is experimental because the rendering is not up to the library. WhatsApp decides what a linked device may show, and it has changed that before. If the server rejects a send you will see a warning in the log. If it accepts the message but the other phone shows nothing useful, that is WhatsApp's choice for that client. Both methods take an optional `nodes:` argument so you can attach extra stanza children while experimenting.
 
 ## Groups
 
@@ -246,7 +305,7 @@ answer = client.ask(msg.chat, "What's your name?", msg.sender, 30.seconds)
 Throttle users:
 
 ```crystal
-cooldown = Crwa::Cooldown.new(3.seconds)
+cooldown = cr.cooldown(3.seconds)
 
 client.on_message do |msg|
   next unless cooldown.ready?(msg.sender)
@@ -264,13 +323,31 @@ bots.start("main")
 bots.run
 ```
 
+## Examples
+
+Runnable files live in [`examples/`](examples):
+
+| File | What it shows |
+| --- | --- |
+| `qr.cr` | Connect with a QR code and log messages |
+| `pairing.cr` | Connect with a pairing code |
+| `commands.cr` | Router, cooldown, `ask` and a help command |
+| `buttons.cr` | Buttons, lists and reading the taps |
+| `android.cr` | The experimental Android profile, QR or pairing code |
+
+```sh
+crystal run examples/commands.cr
+crystal run examples/pairing.cr -- 595XXXXXXXXX
+```
+
 ## Tests
 
 ```sh
-crystal spec spec
+crystal spec
+crystal build --no-codegen spec/api_check.cr
 ```
 
-Specs that touch media need FFmpeg.
+`api_check.cr` calls the public API so the compiler type-checks every method; plain `crystal spec` only compiles what the specs touch. Specs that touch media need FFmpeg.
 
 ## License
 
