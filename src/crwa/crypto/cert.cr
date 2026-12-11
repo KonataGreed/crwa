@@ -15,7 +15,7 @@ module Crwa
       middle_info = Arm.fields(middle[1].as(Bytes))
       middle_key = middle_info[3].as(Bytes)
 
-      (strict ? raise("invalid leaf signature") : Trace.warn("leaf signature not verified")) unless Ed25519.verify(middle_key, leaf_details, leaf[2].as(Bytes))
+      raise "invalid leaf signature" if strict && !Ed25519.verify(middle_key, leaf_details, leaf[2].as(Bytes))
       raise "invalid intermediate issuer" unless Arm.uint(middle_info, 2) == 0
       raise "invalid leaf issuer" unless Arm.uint(leaf_info, 2) == Arm.uint(middle_info, 1)
       raise "certificate key does not match" unless leaf_info[3].as(Bytes) == static
