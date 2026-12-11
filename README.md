@@ -136,9 +136,14 @@ Channels talk to WhatsApp through query ids that Meta changes now and then. They
 
 ## Development
 
-    sh check.sh
+    cc -c src/crwa/crypto/gcm.c -o src/crwa/crypto/gcm.o
+    crystal build spec/api_check.cr --no-codegen
+    crystal spec spec
 
-Type-checks the whole API through `spec/api_check.cr`, runs the specs and looks for leftovers.
+Compiles the C GCM helper (`shards install` handles this when used as a shard), type-checks the API
+through `spec/api_check.cr`, and runs the test suite (`spec/api_check.cr`, `spec/gcm_spec.cr`,
+`spec/pb_spec.cr`, and `spec/qr_spec.cr`). Media conversion specs skip automatically when `ffmpeg`
+is not installed.
 
 ## Pending
 
