@@ -53,16 +53,12 @@ module Crwa
 
     # Returns {button_id, text} when the message is a reply to a button or list.
     def self.reply(fields : Hash(Int32, Bytes)) : {String, String}?
-      # Modern button reply: interactiveResponseMessage (48)
+      # Modern button reply: interactiveResponseMessage (48).
+      # The id is inside a JSON string ({"id":"..."}); search for it instead of
+      # relying on the exact nesting of the protobuf fields.
       if raw = fields[48]?
-        data = Arm.decode(raw)
-        if flow = data[2]?
-          if json = text_of(Arm.decode(flow), 2)
-            if id = json_id(json)
-              label = data[1]?.try { |b| text_of(Arm.decode(b), 1) } || id
-              return {id, label}
-            end
-          end
+        if id = find_id(raw)
+          return {id, id}
         end
       end
 
@@ -85,9 +81,19 @@ module Crwa
       nil
     end
 
-    private def self.json_id(json : String) : String?
-      JSON.parse(json)["id"]?.try(&.as_s?)
-    rescue JSON::ParseException
+    # Looks for "id":"..." in a message, descending into nested fields.
+    private def self.find_id(data : Bytes, depth : Int32 = 0) : String?
+      return nil if depth > 5
+      if m = String.new(data).scrub.match(/"id"\s*:\s*"([^"]+)"/)
+        return m[1]
+      end
+      Arm.decode(data).each_value do |value|
+        if found = find_id(value, depth + 1)
+          return found
+        end
+      end
+      nil
+    rescue
       nil
     end
 
