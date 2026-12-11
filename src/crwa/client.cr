@@ -214,6 +214,7 @@ require "./client/groups"
 require "./client/actions"
 require "./client/extras"
 require "./events"
+require "./dispatch"
 
 require "./client/media_send"
 require "./client/stickers"

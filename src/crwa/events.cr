@@ -48,18 +48,18 @@ module Crwa
       end
       from = node.attrs["from"]
       sender = node.attrs["participant"]? || from
-      @on_receipt.try &.call(Receipt.new(ids, from, sender, node.attrs["type"]? || "delivered"))
+      dispatch("on_receipt") { @on_receipt.try &.call(Receipt.new(ids, from, sender, node.attrs["type"]? || "delivered")) }
     end
 
     private def emit_presence(node : WANode)
       seen = node.attrs["last"]?.try(&.to_i64?).try { |t| Time.unix(t) }
-      @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen))
+      dispatch("on_presence") { @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen)) }
     end
 
     private def emit_chat_state(node : WANode)
       state = children(node).first?.try(&.tag) || return
       from = node.attrs["from"]
-      @on_chat_state.try &.call(ChatState.new(from, node.attrs["participant"]? || from, state))
+      dispatch("on_chat_state") { @on_chat_state.try &.call(ChatState.new(from, node.attrs["participant"]? || from, state)) }
     end
   end
 end
