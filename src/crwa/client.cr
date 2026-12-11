@@ -205,6 +205,7 @@ end
 
 require "./client/send"
 require "./client/send_api"
+require "./client/forward"
 require "./client/connection"
 require "./client/pairing"
 require "./client/iq"

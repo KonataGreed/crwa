@@ -38,6 +38,8 @@ module Crwa
       when :edit
         msg = options[:edit]?.as?(Message) || raise ArgumentError.new("edit: takes a Message")
         edit_message(to, msg.id, text.not_nil!)
+      when :forward
+        forward(to, options[:forward]?.as?(Message) || raise ArgumentError.new("forward: takes a Message"))
       when :delete
         msg = options[:delete]?.as?(Message) || raise ArgumentError.new("delete: takes a Message")
         delete_message(to, msg.id, participant_of(msg))

@@ -194,9 +194,10 @@ cr.send(jid, "Pick one", title: "Menu", button: "Open", list: [section])
 cr.send(jid, react: "🔥", on: msg)
 cr.send(jid, "Fixed text", edit: msg)
 cr.send(jid, delete: msg)
+cr.send(jid, forward: msg)
 ```
 
-Each call sends one thing. Text can go alone, or with `image`, `video` or `document` as the caption, with `buttons` and `list` as the body, and with `edit` as the new text. `quoted:` and `mentions:` only go with plain text. The `send_*` methods keep working.
+Each call sends one thing. `forward` sends the text as forwarded, or downloads the media and uploads it again. Text can go alone, or with `image`, `video` or `document` as the caption, with `buttons` and `list` as the body, and with `edit` as the new text. `quoted:` and `mentions:` only go with plain text. The `send_*` methods keep working.
 
 ### Text
 

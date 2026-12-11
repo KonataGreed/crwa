@@ -18,6 +18,7 @@ module Crwa
       found << :react if options[:react]?
       found << :edit if options[:edit]?
       found << :delete if options[:delete]?
+      found << :forward if options[:forward]?
 
       if found.empty?
         raise ArgumentError.new("nothing to send: pass text or one content key") unless text

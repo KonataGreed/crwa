@@ -63,3 +63,13 @@ describe Crwa::Outgoing do
     expect_raises(ArgumentError) { Crwa::Outgoing.kind!(nil, image: "a.jpg", quoted: "msg") }
   end
 end
+
+describe "Crwa::Outgoing forward" do
+  it "reads forward as its own kind" do
+    Crwa::Outgoing.kind!(nil, forward: "msg").should eq :forward
+  end
+
+  it "refuses text with forward" do
+    expect_raises(ArgumentError) { Crwa::Outgoing.kind!("hi", forward: "msg") }
+  end
+end

@@ -186,3 +186,5 @@ c.send(chat, "body", title: "t", button: "b", list: [Crwa::ListSection.new("S", 
 c.send(chat, react: "🔥", on: sent_ref)
 c.send(chat, "new", edit: sent_ref)
 c.send(chat, delete: sent_ref)
+c.forward(chat, sent_ref)
+c.send(chat, forward: sent_ref)
