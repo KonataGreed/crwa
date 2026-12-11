@@ -40,6 +40,7 @@ Sessions are saved to disk and restored on the next run, and if the connection d
 - [Sending messages](#sending-messages)
 - [Buttons and lists](#buttons-and-lists-experimental)
 - [Groups](#groups)
+- [Communities](#communities)
 - [Commands](#commands)
 - [Multiple sessions](#multiple-sessions)
 - [Examples](#examples)
@@ -310,6 +311,20 @@ client.follow_channel(jid)
 client.unfollow_channel(jid)
 client.channel_info(key)
 ```
+
+## Communities
+
+Read only for now. `client.communities` lists the communities the account belongs to, with the groups linked to each one.
+
+```crystal
+client.on_connected do
+  client.communities.each do |community|
+    puts "#{community.name} (#{community.jid}): #{community.groups.size} groups"
+  end
+end
+```
+
+`client.community_info(jid)` reads one community, and `client.community?(jid)` tells you whether a JID is one. Creating, editing or leaving communities is not implemented yet.
 
 ## Commands
 

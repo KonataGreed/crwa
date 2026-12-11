@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 ### Added
 - `cr.send(jid, ...)`: one call for every kind of message. Text, mentions, quoted replies, image, video, audio, document, sticker, location, contact, poll, buttons, list, reaction, edit and delete. One content key per call. The `send_*` methods stay.
