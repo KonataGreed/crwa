@@ -16,7 +16,7 @@ client.on_message do |msg|
   t0 = Time.utc
   cmd = msg.text.strip
   next if cmd.empty?
-  # Evita responder a las propias respuestas del bot
+  # Avoid auto reply
   next if msg.from_me? && (cmd.starts_with?("ms:") || cmd.starts_with?("conn="))
   next if msg.from_me? && !cmd.starts_with?("!")
 
