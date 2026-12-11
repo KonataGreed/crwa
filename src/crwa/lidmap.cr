@@ -19,6 +19,10 @@ module Crwa
       @pairs[jid]?
     end
 
+    def []?(jid : String) : String?
+      @pairs[jid]?
+    end
+
     # Stores both directions. Returns true only when something changed.
     def learn(lid : String, phone : String) : Bool
       return false if @pairs[lid]? == phone && @pairs[phone]? == lid
