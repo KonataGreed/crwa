@@ -11,8 +11,7 @@ module Crwa
     MAX_BUTTONS = 3
     MAX_ROWS    = 10
 
-    # Modern buttons: interactiveMessage (45) with nativeFlowMessage quick_reply.
-    # The legacy buttonsMessage (42) is no longer rendered by most accounts.
+    # Quick reply buttons: interactiveMessage (45) with nativeFlowMessage quick_reply.
     def self.buttons(text : String, buttons : Array(Button), footer : String? = nil) : Pb
       raise ArgumentError.new("buttons need a body text") if text.empty?
       raise ArgumentError.new("use 1 to #{MAX_BUTTONS} buttons") unless (1..MAX_BUTTONS).includes?(buttons.size)
@@ -31,24 +30,56 @@ module Crwa
       Pb.new.msg(45, body)
     end
 
+    # List: interactiveMessage with a single_select native flow button.
     def self.list(title : String, text : String, button : String, sections : Array(ListSection), footer : String? = nil) : Pb
       raise ArgumentError.new("a list needs at least one section") if sections.empty?
       raise ArgumentError.new("every section needs at least one row") if sections.any? { |s| s.rows.empty? }
       total = sections.sum { |s| s.rows.size }
       raise ArgumentError.new("a list takes at most #{MAX_ROWS} rows, got #{total}") if total > MAX_ROWS
 
-      body = Pb.new.str(1, title).str(2, text).str(3, button).int(4, 1)
-      sections.each do |section|
-        group = Pb.new.str(1, section.title)
-        section.rows.each do |row|
-          item = Pb.new.str(1, row.title)
-          item.str(2, row.description) unless row.description.empty?
-          group.msg(2, item.str(3, row.id))
+      native = Pb.new.msg(1, Pb.new.str(1, "single_select").str(2, list_json(button, sections)))
+      body = Pb.new.msg(2, Pb.new.str(1, "*#{title}*\n#{text}"))
+      footer.try { |line| body.msg(3, Pb.new.str(1, line)) }
+      body.msg(6, native)
+      Pb.new.msg(45, body)
+    end
+
+    # URL button: interactiveMessage with a cta_url native flow button (opens the link).
+    def self.url_button(text : String, label : String, url : String) : Pb
+      raise ArgumentError.new("url button needs text, label and url") if text.empty? || label.empty? || url.empty?
+      native = Pb.new.msg(1, Pb.new.str(1, "cta_url").str(2, {"display_text" => label, "url" => url}.to_json))
+      body = Pb.new.msg(2, Pb.new.str(1, text))
+      body.msg(6, native)
+      Pb.new.msg(45, body)
+    end
+
+    private def self.list_json(button_text : String, sections : Array(ListSection)) : String
+      JSON.build do |json|
+        json.object do
+          json.field "title", button_text
+          json.field "sections" do
+            json.array do
+              sections.each do |section|
+                json.object do
+                  json.field "title", section.title
+                  json.field "rows" do
+                    json.array do
+                      section.rows.each do |row|
+                        json.object do
+                          json.field "header", ""
+                          json.field "title", row.title
+                          json.field "description", row.description
+                          json.field "id", row.id
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
         end
-        body.msg(5, group)
       end
-      footer.try { |line| body.str(7, line) }
-      Pb.new.msg(36, body)
     end
 
     # Returns {button_id, text} when the message is a reply to a button or list.
@@ -61,9 +92,8 @@ module Crwa
         end
       end
 
-      # Modern button reply: interactiveResponseMessage (48).
-      # The id is inside a JSON string ({"id":"..."}); search for it instead of
-      # relying on the exact nesting of the protobuf fields.
+      # Interactive reply (list / native flow): interactiveResponseMessage (48).
+      # The id is inside a JSON string ({"id":"..."}).
       if raw = fields[48]?
         if id = find_id(raw)
           return {id, id}
