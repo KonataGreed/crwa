@@ -1,0 +1,141 @@
+require "../src/crwa"
+
+c = Crwa::Client.new("api_check.json")
+c.browser = Crwa::Browsers::ANDROID_CHROME
+c.push_name = "check"
+c.pair_phone("595000000000")
+c.on_qr { |qr| puts qr }
+c.on_pairing_code { |code| puts code }
+c.on_connected { puts "up" }
+c.on_logged_out { puts "out" }
+c.on_disconnect { |reason| puts reason }
+c.on_error { |ex| puts ex.message }
+c.on_node { |node| puts node.tag }
+c.on_receipt { |r| puts r.ids.size, r.type }
+c.on_presence { |p| puts p.jid, p.online, p.last_seen }
+c.on_chat_state { |s| puts s.chat, s.state }
+c.on_group_event { |e| puts e.group, e.action, e.participants.size, e.actor, e.detail }
+
+router = Crwa::Router.new("!")
+router.command("ping", "p") { |msg, args| c.reply(msg, args.join(" ")) }
+router.before { |msg, name| !msg.text.empty? && !name.empty? }
+router.fallback { |msg, name, args| puts msg.id, name, args.size }
+cooldown = cr.cooldown(3.seconds)
+
+c.on_message do |msg|
+  puts msg.id, msg.chat, msg.sender, msg.text, msg.time, msg.number, msg.age
+  puts msg.command, msg.args, msg.mentioned_jids, msg.group?, msg.broadcast?, msg.media?
+  puts msg.from_me?, msg.self_chat?
+  next if router.handle(msg)
+  next unless cooldown.ready?(msg.sender)
+  msg.media.try do |m|
+    puts m.kind, m.voice?, m.gif?, m.animated?, m.extension, m.save("downloads"), m.download.size
+  end
+  c.reply(msg, cr.bold("hi"))
+  c.say(msg, "hi")
+  c.reply_quoted(msg, "hi")
+  c.react(msg, "ok")
+  c.mark_read(msg)
+end
+
+chat = "595000000000"
+group = "123@g.us"
+c.send_text(chat, "hi")
+c.send_long(chat, "long", 100, 1.second)
+c.send_self("note")
+c.broadcast([chat], "hi", 2.seconds)
+c.send_message(chat, Bytes.empty, "text", nil, {} of String => String)
+c.send_mentions(group, "@1", ["1"])
+c.send_location(chat, 1.0, 2.0, "name", "address")
+c.send_contact(chat, "name", "595000000000")
+c.send_image(chat, "a.jpg", "caption")
+c.send_video(chat, "a.mp4", "caption")
+c.send_audio(chat, "a.mp3", true)
+c.send_document(chat, "a.pdf", "caption")
+c.send_file(chat, "a.png", "caption", :image, false, false)
+c.send_media(chat, Bytes.empty, "image/png", "caption", :image, "a.png", false, false, false)
+c.send_media_ex(chat, Bytes.empty, "image/png", :image)
+c.send_gif(chat, "a.mp4", "caption")
+c.send_voice(chat, "a.ogg")
+c.send_sticker(chat, "a.webp")
+c.send_sticker_from(chat, "a.png")
+c.send_voice_from(chat, "a.mp3")
+c.send_sound_sticker(chat, "a.webp", "a.mp3", 10, "pack", "author", true)
+c.send_sound_sticker(chat, "a.png", "a.mp3")
+c.send_sound_sticker_data(chat, Bytes.empty, Bytes.empty, true)
+puts c.send_sticker_with_voice(chat, "a.webp", "a.mp3", 1.second)
+c.edit_message(chat, "id", "new")
+c.delete_message(group, "id", "1@s.whatsapp.net")
+c.react(chat, "id", "ok", false, nil)
+c.mark_read(chat, ["id"], nil)
+c.send_presence(true)
+c.subscribe_presence(chat)
+c.send_chat_state(chat, "composing", false)
+c.typing(chat, 1.second)
+c.set_ephemeral(chat, 0)
+
+c.groups.each { |g| puts g.jid, g.subject, g.participants.size }
+info = c.group_info(group)
+puts info.participants.first.jid, info.participants.first.admin
+c.create_group("subject", ["1"])
+c.leave_group(group)
+c.set_subject(group, "subject")
+c.set_description(group, "description")
+c.set_announce(group, true)
+c.set_locked(group, true)
+c.update_participants(group, "add", ["1"])
+c.add_members(group, ["1"])
+c.kick(group, ["1"])
+c.promote(group, ["1"])
+c.demote(group, ["1"])
+puts c.members(group), c.admins(group), c.admin?(group, "1")
+puts c.invite_link(group), c.revoke_invite_link(group), c.join_group("link"), c.group_from_link("link").subject
+
+puts c.on_whatsapp(["1"]), c.on_whatsapp?("1")
+puts c.profile_picture(chat, true)
+puts c.blocklist
+c.block(chat)
+c.unblock(chat)
+c.set_about("about")
+
+answer = c.ask(chat, "name?", chat, 10.seconds)
+puts answer.try(&.text)
+puts c.wait_for(chat, nil, 5.seconds).try(&.text)
+
+puts c.me, c.connected?, c.browser_id, c.browser_name
+puts Crwa::VERSION
+
+manager = Crwa::Manager.new("sessions")
+bot = manager.add("a", "595000000000", Crwa::Browsers::CHROME)
+manager.start("a")
+manager.restore { |name, client| puts name, client.me }
+puts manager.path("a"), manager.bots.size
+manager.stop("a")
+manager.remove("a")
+
+puts Crwa::QR.print("data")
+Crwa::Trace.info("trace")
+Crwa::Throttle.new(1.second).wait
+
+puts cr.jid("1"), cr.jids(["1"]), cr.user("1@s.whatsapp.net"), cr.device("1:2@s.whatsapp.net")
+puts cr.bare("1:2@s.whatsapp.net"), cr.phone("1@s.whatsapp.net"), cr.user?("1"), cr.group?("1"), cr.lid?("1")
+puts cr.broadcast?("1"), cr.same_user?("1", "2"), cr.valid_phone?("1"), cr.mention("1")
+puts cr.bold("a"), cr.italic("a"), cr.strike("a"), cr.mono("a"), cr.code("a"), cr.quote("a")
+puts cr.bullets(["a"]), cr.numbered(["a"]), cr.pairs({"a" => "b"}), cr.truncate("abc", 2)
+puts cr.chunk("abc", 2), cr.urls("a"), cr.split_args("a b"), cr.parse_command("!a")
+puts cr.human_size(1), cr.human_duration(1.second), cr.ago(Time.utc), cr.stamp
+puts cr.mime_for("a.png"), cr.extension_for("image/png"), cr.safe_filename("a"), cr.message_id
+puts cr.safe(1) { 2 }, cr.with_retry(2, 1.second) { 3 }, cr.typing_time("abc")
+cr.pause(0.1, 0.2)
+cr.throttle(1.second).wait
+puts cr.parse_duration("1h"), cr.with_commas(1000), cr.plural(2, "a"), cr.progress_bar(0.5), cr.strip_format("*a*")
+puts cr.to_sticker("a.png", "a.webp"), cr.to_voice("a.mp3", "a.ogg"), cr.to_voice("a.mp3", "a.ogg", 5)
+puts cr.ogg_seconds(Bytes.empty), cr.sticker_exif(Bytes.empty, "pack", "author").size
+cr.ffmpeg(["-version"])
+puts cooldown.purge, cooldown.size
+puts router.command?("ping"), router.remove("p"), router.help
+
+c.disconnect
+c.logout
+c.connect
+manager.run

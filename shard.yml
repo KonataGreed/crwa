@@ -1,0 +1,7 @@
+name: crwa
+version: 0.5.0
+description: WhatsApp Web (multi-device) library for Crystal
+crystal: ">= 1.0.0"
+
+scripts:
+  postinstall: cc -c src/crwa/crypto/gcm.c -o src/crwa/crypto/gcm.o

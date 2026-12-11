@@ -1,0 +1,13 @@
+# build output
+*.o
+*.bin
+*.bak
+/lib/
+/.shards/
+shard.lock
+
+# sessions and downloads created while testing
+/sessions/
+/downloads/
+session*.json
+api_check.json

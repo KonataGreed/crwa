@@ -1,0 +1,64 @@
+require "./media"
+
+module Crwa
+  struct Message
+    getter id : String, chat : String, sender : String, text : String
+    getter time : Time, media : Media?
+    getter? from_me : Bool, self_chat : Bool
+
+    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time)
+    end
+
+    def group? : Bool
+      @chat.ends_with?("@g.us")
+    end
+  end
+
+  record Receipt, ids : Array(String), chat : String, sender : String, type : String
+  record Presence, jid : String, online : Bool, last_seen : Time?
+  record ChatState, chat : String, sender : String, state : String
+
+  class Client
+    @on_message : (Message ->)?
+    @on_receipt : (Receipt ->)?
+    @on_presence : (Presence ->)?
+    @on_chat_state : (ChatState ->)?
+
+    def on_message(&block : Message ->)
+      @on_message = block
+    end
+
+    def on_receipt(&block : Receipt ->)
+      @on_receipt = block
+    end
+
+    def on_presence(&block : Presence ->)
+      @on_presence = block
+    end
+
+    def on_chat_state(&block : ChatState ->)
+      @on_chat_state = block
+    end
+
+    private def emit_receipt(node : WANode)
+      ids = [node.attrs["id"]]
+      if list = child(node, "list")
+        children(list).each { |item| ids << item.attrs["id"] }
+      end
+      from = node.attrs["from"]
+      sender = node.attrs["participant"]? || from
+      @on_receipt.try &.call(Receipt.new(ids, from, sender, node.attrs["type"]? || "delivered"))
+    end
+
+    private def emit_presence(node : WANode)
+      seen = node.attrs["last"]?.try(&.to_i64?).try { |t| Time.unix(t) }
+      @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen))
+    end
+
+    private def emit_chat_state(node : WANode)
+      state = children(node).first?.try(&.tag) || return
+      from = node.attrs["from"]
+      @on_chat_state.try &.call(ChatState.new(from, node.attrs["participant"]? || from, state))
+    end
+  end
+end
