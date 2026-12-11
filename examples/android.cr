@@ -4,7 +4,7 @@ require "../src/crwa"
 # No argument -> QR code. With a phone number -> pairing code.
 #   crystal run examples/android.cr
 #   crystal run examples/android.cr -- 595XXXXXXXXX
-session = "android_session.json"
+session = "crwa/android_session.json"
 phone = ARGV[0]?
 
 client = Crwa::Client.new(session)

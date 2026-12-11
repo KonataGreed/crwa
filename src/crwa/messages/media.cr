@@ -43,7 +43,7 @@ module Crwa
       CR.extension_for(mimetype)
     end
 
-    def save(dir : String = ".", name : String? = nil) : String
+    def save(dir : String = "crwa/media", name : String? = nil) : String
       Dir.mkdir_p(dir)
       file = File.join(dir, CR.safe_filename(name || filename || "#{Random::Secure.hex(6)}.#{extension}"))
       File.write(file, download)

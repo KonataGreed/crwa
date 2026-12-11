@@ -3,7 +3,7 @@ module Crwa
     private def store : SignalStore
       @store ||= begin
         path = "#{@session}.prekeys"
-        path = "prekeys.json" unless File.exists?(path)
+        path = "crwa/prekeys.json" unless File.exists?(path)
         SignalStore.new("#{@session}.signal", path, @identity_priv, @identity_pub, @skey_priv)
       end
     end

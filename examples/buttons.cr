@@ -1,6 +1,6 @@
 require "../src/crwa"
 
-client = Crwa::Client.new("session.json")
+client = Crwa::Client.new("crwa/session.json")
 
 client.on_qr { |qr| Crwa::QR.print(qr) }
 

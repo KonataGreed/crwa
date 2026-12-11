@@ -60,7 +60,8 @@ module Crwa
 
     property push_name = ""
 
-    def initialize(@session : String = "session.json")
+    def initialize(@session : String = "crwa/session.json")
+      Dir.mkdir_p(File.dirname(@session))
       @eph_priv, @eph_pub = keypair
       @link_priv, @link_pub = keypair
       if File.exists?(@session)

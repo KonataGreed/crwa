@@ -2,7 +2,7 @@ module Crwa
   class Manager
     getter bots = {} of String => Client
 
-    def initialize(@dir : String = "sessions")
+    def initialize(@dir : String = "crwa/sessions")
       Dir.mkdir_p(@dir)
     end
 

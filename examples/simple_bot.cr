@@ -1,8 +1,8 @@
 require "../src/crwa"
 
-client = Crwa::Client.new("session.json")
+client = Crwa::Client.new("crwa/session.json")
 
-unless File.exists?("session.json")
+unless File.exists?("crwa/session.json")
   print "Número (sin +): "; STDOUT.flush
   phone = (STDIN.gets(chomp: true) || "").gsub(/\D/, "")
   abort("Número inválido") if phone.empty?

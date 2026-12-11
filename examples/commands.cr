@@ -1,6 +1,6 @@
 require "../src/crwa"
 
-client = Crwa::Client.new("session.json")
+client = Crwa::Client.new("crwa/session.json")
 router = Crwa::Router.new("!")
 cooldown = cr.cooldown(3.seconds)
 
