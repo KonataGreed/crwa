@@ -111,7 +111,7 @@ module Crwa
       chat = chat.sub(/:\d+@/, "@")
       time = Time.unix(node.attrs["t"].to_i64)
       message = Message.new(node.attrs["id"], chat, sender, from_me,
-        from_me && mine?(chat), text || "", media, time, picked.try(&.[0]))
+        from_me && mine?(chat), text || "", media, time, picked.try(&.[0]), find_quote(msg))
       return if deliver_to_waiter(message)
       spawn do
         @on_message.try &.call(message)

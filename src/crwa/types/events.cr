@@ -1,13 +1,20 @@
 require "../messages/media"
 
 module Crwa
+  record Quote, id : String, sender : String, text : String, media : Media? do
+    def number : String
+      CR.phone(sender)
+    end
+  end
+
   struct Message
     getter id : String, chat : String, sender : String, text : String
     getter time : Time, media : Media?
     getter button : String?
+    getter quoted : Quote?
     getter? from_me : Bool, self_chat : Bool
 
-    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time, @button : String? = nil)
+    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time, @button : String? = nil, @quoted : Quote? = nil)
     end
 
     def group? : Bool
