@@ -5,6 +5,7 @@
 ### Added
 - `cr.send(jid, ...)`: one call for every kind of message. Text, mentions, quoted replies, image, video, audio, document, sticker, location, contact, poll, buttons, list, reaction, edit and delete. One content key per call. The `send_*` methods stay.
 - `Crwa::Outgoing`: the rules behind `cr.send`, checked before anything reaches the socket. Specced without a connection.
+- `Client#communities` and `Client#community_info`: read only. Lists your communities and the groups linked to each one.
 - `cr.forward(jid, msg)` and `cr.send(jid, forward: msg)`: resend a message. Text is marked as forwarded; media is downloaded and uploaded again.
 
 ## 1.0.0
