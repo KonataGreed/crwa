@@ -3,7 +3,7 @@ require "../src/crwa"
 # Experimental: register as an Android 13 device instead of Chrome on Linux.
 # No argument -> QR code. With a phone number -> pairing code.
 #   crystal run examples/android.cr
-#   crystal run examples/android.cr -- 595XXXXXXXXX
+#   crystal run examples/android.cr -- Number without prefix and without spaces
 session = "crwa/android_session.json"
 phone = ARGV[0]?
 
