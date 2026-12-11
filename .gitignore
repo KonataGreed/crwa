@@ -5,8 +5,6 @@
 /lib/
 /.shards/
 shard.lock
-
-# sessions and downloads created while testing
 /sessions/
 /downloads/
 session*.json
