@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.5.0-blue)
+![Version](https://img.shields.io/badge/version-1.6.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -228,6 +228,27 @@ client.mention_all(group_jid, "Meeting at 5")
 
 `pin_message` takes a duration in seconds: `Crwa::Rich::PIN_DAY`, `PIN_WEEK` or `PIN_MONTH`. `send_view_once` takes an image or a video.
 
+### Reading more types
+
+`msg.kind` tells what arrived: `:text`, `:image`, `:video`, `:audio`, `:document`, `:sticker`, `:location`, `:live_location`, `:contact`, `:poll` or `:interactive`. Locations, contacts and polls come with their data, and none of them need text:
+
+```crystal
+client.on_message do |msg|
+  case msg.kind
+  when :location
+    loc = msg.location.not_nil!
+    client.reply(msg, "#{loc.latitude}, #{loc.longitude} #{loc.name}")
+  when :contact
+    msg.contacts.each { |c| client.reply(msg, "#{c.name}: #{c.phone}") }
+  when :poll
+    client.reply(msg, msg.poll.not_nil!.options.join(", "))
+  end
+  puts "view once" if msg.view_once?
+end
+```
+
+Votes on a poll are encrypted and are not read yet.
+
 ### Reactions, deletes and edits
 
 Other people's reactions, deletes and edits come in as their own events, not through `on_message`:
@@ -393,6 +414,16 @@ client.follow_channel(jid)
 client.unfollow_channel(jid)
 client.channel_info(key)
 ```
+
+### Privacy
+
+```crystal
+client.privacy_settings                  # {"last" => "all", "profile" => "contacts", ...}
+client.set_privacy("last", "contacts")
+client.set_default_ephemeral(86_400)    # default timer for new chats, 0 turns it off
+```
+
+The names are `last`, `online`, `profile`, `status`, `groupadd`, `readreceipts`, `calladd` and `messages`. Values are `all`, `contacts`, `contact_blacklist`, `none` or `match_last_seen`, depending on the setting.
 
 ## Communities
 

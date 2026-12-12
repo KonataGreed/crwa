@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+### Added
+- `Message#kind`, `location`, `contacts`, `poll` and `view_once?`. Locations, contacts and poll creations are now delivered through `on_message`; before they were dropped.
+- `Crwa::Content`: the readers behind them, with specs.
+- `privacy_settings`, `set_privacy` and `set_default_ephemeral`.
+
 ## 1.5.0
 
 ### Added

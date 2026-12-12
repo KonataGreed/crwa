@@ -1,4 +1,5 @@
 require "../messages/media"
+require "../messages/content"
 
 module Crwa
   record Quote, id : String, sender : String, text : String, media : Media? do
@@ -12,9 +13,12 @@ module Crwa
     getter time : Time, media : Media?
     getter button : String?
     getter quoted : Quote?
-    getter? from_me : Bool, self_chat : Bool
+    getter kind : Symbol, location : Location?, contacts : Array(Contact), poll : Poll?
+    getter? from_me : Bool, self_chat : Bool, view_once : Bool
 
-    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time, @button : String? = nil, @quoted : Quote? = nil)
+    def initialize(@id, @chat, @sender, @from_me, @self_chat, @text, @media, @time, @button : String? = nil,
+                   @quoted : Quote? = nil, @kind : Symbol = :text, @location : Location? = nil,
+                   @contacts : Array(Contact) = [] of Contact, @poll : Poll? = nil, @view_once : Bool = false)
     end
 
     def group? : Bool

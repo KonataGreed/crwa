@@ -27,6 +27,8 @@ c.on_message do |msg|
   puts msg.command, msg.args, msg.mentioned_jids, msg.group?, msg.broadcast?, msg.media?
   puts msg.from_me?, msg.self_chat?
   puts msg.button
+  puts msg.kind, msg.view_once?, msg.poll.try(&.name), msg.contacts.size
+  msg.location.try { |l| puts l.latitude, l.longitude, l.name, l.address }
   next if router.handle(msg)
   next unless cooldown.ready?(msg.sender)
   msg.media.try do |m|
@@ -193,6 +195,9 @@ c.send(chat, "look", carousel: [Crwa::CarouselCard.new("one", [Crwa::Native.copy
 c.send_native(chat, "body", [Crwa::Native.phone("Call", "+595000000000"), Crwa::Native.location, Crwa::Native.select("Open", [Crwa::ListSection.new("S", [Crwa::ListRow.new("r", "R")])])], "f", "t", "a.jpg")
 c.send_carousel(chat, "look", [c.carousel_card("one", [Crwa::Native.url("U", "https://a.b")], "f", "t", "a.jpg")], "f")
 c.send(chat, pin: sent_ref)
+c.privacy_settings
+c.set_privacy("last", "contacts")
+c.set_default_ephemeral(86_400)
 c.send(chat, pin: sent_ref, duration: 86_400)
 c.send(chat, unpin: sent_ref)
 

@@ -103,7 +103,8 @@ module Crwa
       media, caption = parse_media(msg)
       picked = Interactive.reply(msg)
       text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption || picked.try(&.[1])
-      return unless text || media
+      extras = Content.read(plain, msg)
+      return unless text || media || extras.any?
 
       from = node.attrs["from"]
       sender = node.attrs["participant"]? || from
@@ -112,7 +113,8 @@ module Crwa
       chat = chat.sub(/:\d+@/, "@")
       time = Time.unix(node.attrs["t"].to_i64)
       message = Message.new(node.attrs["id"], chat, sender, from_me,
-        from_me && mine?(chat), text || "", media, time, picked.try(&.[0]), find_quote(msg))
+        from_me && mine?(chat), text || "", media, time, picked.try(&.[0]), find_quote(msg),
+        extras.kind, extras.location, extras.contacts, extras.poll, extras.view_once)
       return if deliver_to_waiter(message)
       spawn do
         @on_message.try &.call(message)
