@@ -7,8 +7,8 @@ module Crwa
     end
   end
 
-  record Revoked, id : String, chat : String, sender : String, time : Time
-  record Edited, id : String, chat : String, sender : String, text : String, time : Time
+  record Revoked, id : String, chat : String, sender : String, time : Time, original : Message? = nil
+  record Edited, id : String, chat : String, sender : String, text : String, time : Time, before : String? = nil
 
   class Client
     @on_reaction : (Reaction ->)?
@@ -53,10 +53,10 @@ module Crwa
         proto = Rich.protocol(raw) || return false
         chat, sender, _, time = event_origin(node)
         if proto.kind == :revoke
-          revoked = Revoked.new(proto.key.id, chat, sender, time)
+          revoked = Revoked.new(proto.key.id, chat, sender, time, cached_message(chat, proto.key.id))
           dispatch("on_revoke") { @on_revoke.try &.call(revoked) }
         else
-          edited = Edited.new(proto.key.id, chat, sender, proto.text, time)
+          edited = Edited.new(proto.key.id, chat, sender, proto.text, time, cached_message(chat, proto.key.id).try(&.text))
           dispatch("on_edit") { @on_edit.try &.call(edited) }
         end
         return true

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0
+
+### Added
+- Calls: `on_call`, `reject_calls=`, `reject_call`, `Crwa::CallEvent`. Call stanzas are acked and still reach `on_node`.
+- Message cache: `cache_limit`, `cached_message`, `cache_size`, `clear_cache`. `Revoked#original` and `Edited#before` use it.
+- Presence cache: `presence_of`, `online?`, `last_seen`.
+- Account: `ping_server`, `uptime`, `blocked?`, `about`, `abouts`, `devices_of`, `privacy` and the setters `set_last_seen`, `set_online_privacy`, `set_profile_photo_privacy`, `set_about_privacy`, `set_read_receipts`, `set_who_can_add_to_groups`, `set_who_can_call`, `set_who_can_message`.
+- Messages: `unreact`, `mark_played`, `recording`, `stop_typing`, `send_text_expiring`, `send_forwarded_text`, `send_code`, `send_table`, and `send_image_url`, `send_video_url`, `send_audio_url`, `send_document_url`, `send_sticker_url` (private addresses are refused).
+- `Message` helpers: `image?`, `video?`, `audio?`, `sticker?`, `document?`, `location?`, `contact?`, `poll?`, `voice?`, `gif?`, `private?`, `text?`, `quoted?`, `mentions?`, `reply_to?`, `urls`, `words`.
+- Groups: `Group` now carries owner, creation time, description, announce, locked, ephemeral and join approval, plus `admins`, `member?`, `admin?`, `owner?`, `size`. Client: `member?`, `bot_admin?`, `refresh_group`, `common_groups`, `tag_admins`, `random_member`, `group_summary`.
+- `CR` utilities: `e164`, `mask_phone`, `newsletter?`, `status?`, `jid_kind`, `valid_jid?`, `parse_size`, `parse_bool`, `levenshtein`, `closest`, `wrap`, `table`, `roll`, `choose`, `safe_url?`.
+- `Crwa::Fetch`, `Rich.expiring_text`, `Rich.forwarded_text`.
+
+### Changed
+- No breaking changes: the new `Group`, `Revoked` and `Edited` fields have defaults.
+
 ## 1.7.0
 
 ### Added

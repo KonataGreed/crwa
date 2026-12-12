@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.7.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -482,6 +482,22 @@ client.unlink_group(community.jid, other_group_jid)
 ```
 
 A community is a group, so `set_subject`, `set_description`, `add_members`, `promote` and `leave_group` work on it too.
+
+## What's new in 2.0
+
+```crystal
+c.on_call { |call| c.reject_call(call) if call.offer? }
+c.on_revoke { |r| puts r.original.try(&.text) }
+c.send_image_url(chat, "https://example.com/a.jpg")
+c.send_text_expiring(chat, "bye", 86_400)
+c.group_summary("1@g.us")
+c.online?("595000000001")
+c.set_last_seen("contacts")
+msg.image? && msg.mentions?(c.jid)
+CR.closest("pign", ["ping", "help"])
+```
+
+Set `c.reject_calls = true` to decline calls automatically. `cache_limit` sets how many messages are kept (default 500). URL sends refuse private addresses.
 
 ## Commands
 

@@ -67,6 +67,9 @@ module Crwa
       when "receipt" then handle_receipt(node)
       when "presence" then emit_presence(node)
       when "chatstate" then emit_chat_state(node)
+      when "call"
+        handle_call(node)
+        @on_node.try &.call(node)
       when "ib"
         if child(node, "offline_preview")
           send_node(WANode.new("ib", content: [WANode.new("offline_batch", {"count" => "100"})]))

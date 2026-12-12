@@ -52,6 +52,32 @@ module Crwa
       msg.to_slice
     end
 
+    def self.expiring_text(text : String, seconds : Int32) : Bytes
+      raise ArgumentError.new("text is empty") if text.empty?
+      raise ArgumentError.new("seconds must be positive") unless seconds > 0
+      ctx = ArmBuilder.new
+      ctx.varint_field(25, seconds)
+      with_context(text, ctx)
+    end
+
+    def self.forwarded_text(text : String, score : Int32 = 1) : Bytes
+      raise ArgumentError.new("text is empty") if text.empty?
+      raise ArgumentError.new("score must be between 1 and 127") unless (1..127).includes?(score)
+      ctx = ArmBuilder.new
+      ctx.varint_field(21, score)
+      ctx.bool_field(22, true)
+      with_context(text, ctx)
+    end
+
+    private def self.with_context(text : String, ctx : ArmBuilder) : Bytes
+      ext = ArmBuilder.new
+      ext.string_field(1, text)
+      ext.message_field(17, ctx.to_slice)
+      msg = ArmBuilder.new
+      msg.message_field(6, ext.to_slice)
+      msg.to_slice
+    end
+
     def self.argb(color : String) : UInt32
       hex = color.lstrip('#')
       raise ArgumentError.new("color must be #RRGGBB, got #{color.inspect}") unless hex.matches?(/\A[0-9a-fA-F]{6}\z/)

@@ -1,6 +1,55 @@
 module Crwa
   record Participant, jid : String, admin : Bool
-  record Group, jid : String, subject : String, participants : Array(Participant)
+  record Group, jid : String, subject : String, participants : Array(Participant),
+    owner : String = "", created : Time? = nil, description : String = "", announce : Bool = false,
+    locked : Bool = false, ephemeral : Int32 = 0, join_approval : Bool = false do
+    def self.from_node(node : WANode) : Group
+      id = node.attrs["id"]
+      kids = node.content.as?(Array(WANode)) || [] of WANode
+      people = kids.select { |n| n.tag == "participant" }.map do |p|
+        Participant.new(p.attrs["jid"], !p.attrs["type"]?.nil?)
+      end
+      body = kids.find { |n| n.tag == "description" }.try { |d| d.content.as?(Array(WANode)).try(&.find { |n| n.tag == "body" }) }
+      approval = kids.find { |n| n.tag == "membership_approval_mode" }
+        .try { |m| m.content.as?(Array(WANode)).try(&.find { |n| n.tag == "group_join" }) }
+      new(id.includes?('@') ? id : "#{id}@g.us", node.attrs["subject"]? || "", people,
+        node.attrs["creator"]? || "",
+        node.attrs["creation"]?.try(&.to_i64?).try { |t| Time.unix(t) },
+        body.try { |b| text_of(b) } || "",
+        kids.any? { |n| n.tag == "announcement" },
+        kids.any? { |n| n.tag == "locked" },
+        kids.find { |n| n.tag == "ephemeral" }.try(&.attrs["expiration"]?).try(&.to_i?) || 0,
+        approval.try(&.attrs["state"]?) == "on")
+    end
+
+    private def self.text_of(node : WANode) : String
+      case content = node.content
+      when String then content
+      when Bytes  then String.new(content)
+      else             ""
+      end
+    end
+
+    def admins : Array(Participant)
+      participants.select(&.admin)
+    end
+
+    def member?(jid : String) : Bool
+      participants.any? { |p| CR.same_user?(p.jid, jid) }
+    end
+
+    def admin?(jid : String) : Bool
+      participants.any? { |p| p.admin && CR.same_user?(p.jid, jid) }
+    end
+
+    def owner?(jid : String) : Bool
+      !owner.empty? && CR.same_user?(owner, jid)
+    end
+
+    def size : Int32
+      participants.size
+    end
+  end
 
   class Client
     GROUPS = "w:g2"
@@ -49,11 +98,7 @@ module Crwa
     end
 
     private def parse_group(node : WANode) : Group
-      id = node.attrs["id"]
-      people = children(node).select { |n| n.tag == "participant" }.map do |p|
-        Participant.new(p.attrs["jid"], !p.attrs["type"]?.nil?)
-      end
-      Group.new(id.includes?('@') ? id : "#{id}@g.us", node.attrs["subject"]? || "", people)
+      Group.from_node(node)
     end
 
     private def group_content(group : String, message : Bytes, mediatype : String?,

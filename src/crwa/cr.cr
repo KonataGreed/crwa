@@ -1,6 +1,8 @@
 require "random/secure"
 require "./utils/throttle"
 require "./utils/helpers"
+require "./utils/extras"
+require "./utils/fetch"
 require "./messages/convert"
 require "./proto/pb"
 

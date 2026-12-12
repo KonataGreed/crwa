@@ -39,6 +39,7 @@ module Crwa
     @on_receipt : (Receipt ->)?
     @on_presence : (Presence ->)?
     @on_chat_state : (ChatState ->)?
+    @presences = {} of String => Presence
 
     def on_message(&block : Message ->)
       @on_message = block
@@ -68,7 +69,9 @@ module Crwa
 
     private def emit_presence(node : WANode)
       seen = node.attrs["last"]?.try(&.to_i64?).try { |t| Time.unix(t) }
-      dispatch("on_presence") { @on_presence.try &.call(Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen)) }
+      presence = Presence.new(node.attrs["from"], node.attrs["type"]? != "unavailable", seen)
+      @presences[CR.bare(presence.jid)] = presence
+      dispatch("on_presence") { @on_presence.try &.call(presence) }
     end
 
     private def emit_chat_state(node : WANode)

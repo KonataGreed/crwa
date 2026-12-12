@@ -116,6 +116,7 @@ module Crwa
       message = Message.new(node.attrs["id"], chat, sender, from_me,
         from_me && mine?(chat), text || "", media, time, picked.try(&.[0]), find_quote(msg),
         extras.kind, extras.location, extras.contacts, extras.poll, extras.view_once)
+      remember_message(message)
       return if deliver_to_waiter(message)
       spawn do
         @on_message.try &.call(message)
