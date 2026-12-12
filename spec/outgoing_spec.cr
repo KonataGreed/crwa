@@ -23,6 +23,9 @@ describe Crwa::Outgoing do
     Crwa::Outgoing.kind!(nil, react: "🔥", on: "msg").should eq :react
     Crwa::Outgoing.kind!("new text", edit: "msg").should eq :edit
     Crwa::Outgoing.kind!(nil, delete: "msg").should eq :delete
+    Crwa::Outgoing.kind!(nil, pin: "msg").should eq :pin
+    Crwa::Outgoing.kind!(nil, pin: "msg", duration: 86_400).should eq :pin
+    Crwa::Outgoing.kind!(nil, unpin: "msg").should eq :unpin
   end
 
   it "refuses an empty send" do

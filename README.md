@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.3.1-blue)
+![Version](https://img.shields.io/badge/version-1.4.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -199,6 +199,8 @@ cr.send(jid, react: "🔥", on: msg)
 cr.send(jid, "Fixed text", edit: msg)
 cr.send(jid, delete: msg)
 cr.send(jid, forward: msg)
+cr.send(jid, pin: msg, duration: 86_400)
+cr.send(jid, unpin: msg)
 ```
 
 Each call sends one thing. `forward` sends the text as forwarded, or downloads the media and uploads it again. Text can go alone, or with `image`, `video` or `document` as the caption, with `buttons` and `list` as the body, and with `edit` as the new text. `quoted:` and `mentions:` only go with plain text. The `send_*` methods keep working.
@@ -210,6 +212,30 @@ client.send_text(jid, "Hello")
 client.reply(msg, "Hello")
 client.reply_quoted(msg, "Hello")
 client.send_mentions(jid, "Hi @595...", ["595...@s.whatsapp.net"])
+```
+
+### More message types
+
+```crystal
+client.send_view_once(jid, "photo.jpg", "caption")
+client.send_link_preview(jid, "look https://crystal-lang.org", "https://crystal-lang.org", "Crystal", "A programming language", "thumb.jpg")
+client.send_contacts(jid, [{"Ana", "595..."}, {"Bob", "595..."}])
+client.send_group_invite(jid, group_jid, "Group name", "Join us")
+client.pin_message(msg, Crwa::Rich::PIN_DAY)
+client.unpin_message(msg)
+client.mention_all(group_jid, "Meeting at 5")
+```
+
+`pin_message` takes a duration in seconds: `Crwa::Rich::PIN_DAY`, `PIN_WEEK` or `PIN_MONTH`. `send_view_once` takes an image or a video.
+
+### Reactions, deletes and edits
+
+Other people's reactions, deletes and edits come in as their own events, not through `on_message`:
+
+```crystal
+client.on_reaction { |r| puts "#{r.sender} reacted #{r.emoji} to #{r.id}" unless r.removed? }
+client.on_revoke { |r| puts "#{r.sender} deleted #{r.id}" }
+client.on_edit { |e| puts "#{e.id} is now: #{e.text}" }
 ```
 
 ### Media
@@ -319,7 +345,15 @@ client.set_locked(jid, true)
 client.invite_link(jid)
 client.join_group(link)
 client.leave_group(jid)
+client.set_member_add_mode(jid, false)
+client.set_join_approval(jid, true)
+client.join_requests(jid)
+client.answer_join_requests(jid, people, true)
+client.set_group_ephemeral(jid, 86_400)
+client.set_profile_picture(File.read("group.jpg").to_slice, jid)
 ```
+
+`set_member_add_mode(jid, false)` lets only admins add people. With join approval on, `join_requests` lists who is waiting and `answer_join_requests` approves or rejects them. The picture is a JPEG, 640x640 works best, and `set_profile_picture` without a JID changes your own.
 
 Channels:
 
@@ -411,7 +445,7 @@ src/crwa/
   proto/      protobuf readers and builders
   signal/     sessions and sender keys
   crypto/     Ed25519, XEdDSA, AES-GCM, HMAC, certificates
-  messages/   media, conversion, outgoing rules, buttons, cards
+  messages/   media, conversion, outgoing rules, buttons, cards, rich messages
   types/      events
   utils/      disk, logging, QR, throttling, LID map
 ```

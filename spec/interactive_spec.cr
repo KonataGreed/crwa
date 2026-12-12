@@ -9,16 +9,17 @@ describe Crwa::Interactive do
   it "builds a buttons message" do
     buttons = [Crwa::Button.new("a", "Alpha"), Crwa::Button.new("b", "Beta")]
     outer = Crwa::Pb.parse(Crwa::Interactive.buttons("Pick one", buttons, "footer").to_slice)
-    outer.map(&.number).should eq [42]
+    outer.map(&.number).should eq [45]
 
     body = outer[0].message
-    body.find { |f| f.number == 6 }.try(&.string).should eq "Pick one"
-    body.find { |f| f.number == 7 }.try(&.string).should eq "footer"
-    body.select { |f| f.number == 9 }.size.should eq 2
+    body.find { |f| f.number == 2 }.not_nil!.message.find { |f| f.number == 1 }.try(&.string).should eq "Pick one"
+    body.find { |f| f.number == 3 }.not_nil!.message.find { |f| f.number == 1 }.try(&.string).should eq "footer"
 
-    first = body.find { |f| f.number == 9 }.not_nil!.message
-    first.find { |f| f.number == 1 }.try(&.string).should eq "a"
-    first.find { |f| f.number == 3 }.try(&.int).should eq 1
+    native = body.find { |f| f.number == 6 }.not_nil!.message
+    native.select { |f| f.number == 1 }.size.should eq 2
+    first = native.find { |f| f.number == 1 }.not_nil!.message
+    first.find { |f| f.number == 1 }.try(&.string).should eq "quick_reply"
+    JSON.parse(first.find { |f| f.number == 2 }.not_nil!.string)["id"].as_s.should eq "a"
   end
 
   it "rejects bad button sets" do
@@ -34,16 +35,18 @@ describe Crwa::Interactive do
     rows = [Crwa::ListRow.new("tea", "Tea", "Hot"), Crwa::ListRow.new("coffee", "Coffee")]
     pb = Crwa::Interactive.list("Menu", "Pick one", "Open", [Crwa::ListSection.new("Drinks", rows)], "footer")
     outer = Crwa::Pb.parse(pb.to_slice)
-    outer.map(&.number).should eq [36]
+    outer.map(&.number).should eq [45]
 
     body = outer[0].message
-    body.find { |f| f.number == 1 }.try(&.string).should eq "Menu"
-    body.find { |f| f.number == 3 }.try(&.string).should eq "Open"
-    body.find { |f| f.number == 7 }.try(&.string).should eq "footer"
+    body.find { |f| f.number == 2 }.not_nil!.message.find { |f| f.number == 1 }.try(&.string).should eq "*Menu*\nPick one"
+    body.find { |f| f.number == 3 }.not_nil!.message.find { |f| f.number == 1 }.try(&.string).should eq "footer"
 
-    section = body.find { |f| f.number == 5 }.not_nil!.message
-    section.find { |f| f.number == 1 }.try(&.string).should eq "Drinks"
-    section.select { |f| f.number == 2 }.size.should eq 2
+    flow = body.find { |f| f.number == 6 }.not_nil!.message.find { |f| f.number == 1 }.not_nil!.message
+    flow.find { |f| f.number == 1 }.try(&.string).should eq "single_select"
+    data = JSON.parse(flow.find { |f| f.number == 2 }.not_nil!.string)
+    data["title"].as_s.should eq "Open"
+    data["sections"][0]["title"].as_s.should eq "Drinks"
+    data["sections"][0]["rows"].as_a.size.should eq 2
   end
 
   it "rejects empty or oversized lists" do

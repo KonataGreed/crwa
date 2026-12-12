@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+### Added
+- `send_view_once`, `send_link_preview`, `send_contacts` and `send_group_invite`.
+- `pin_message` and `unpin_message`, also as `cr.send(jid, pin: msg)` and `cr.send(jid, unpin: msg)`.
+- `mention_all` tags every member of a group.
+- `on_reaction`, `on_revoke` and `on_edit`: reactions, deletes and edits from other people are now delivered as events.
+- Groups: `set_member_add_mode`, `set_join_approval`, `join_requests`, `answer_join_requests`, `set_group_ephemeral`.
+- `set_profile_picture` for your own picture or a group's.
+- `Crwa::Rich`: the pure builders and readers behind these, with specs.
+
 ## 1.3.1
 
 ### Added

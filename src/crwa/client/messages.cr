@@ -99,6 +99,7 @@ module Crwa
     private def emit_message(node : WANode, plain : Bytes)
       msg = unwrap(plain)
       return if history_notice(msg)
+      return if emit_event(node, msg)
       media, caption = parse_media(msg)
       picked = Interactive.reply(msg)
       text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption || picked.try(&.[1])
