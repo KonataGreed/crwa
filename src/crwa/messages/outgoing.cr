@@ -1,7 +1,7 @@
 module Crwa
   module Outgoing
-    TEXT_BODY  = [:image, :video, :document, :buttons, :list, :edit]
-    TEXT_NEEDS = [:buttons, :list, :edit]
+    TEXT_BODY  = [:image, :video, :document, :buttons, :list, :edit, :native, :carousel]
+    TEXT_NEEDS = [:buttons, :list, :edit, :native, :carousel]
 
     def self.kind!(text : String?, **options) : Symbol
       found = [] of Symbol
@@ -19,6 +19,8 @@ module Crwa
       found << :edit if options[:edit]?
       found << :delete if options[:delete]?
       found << :forward if options[:forward]?
+      found << :native if options[:native]?
+      found << :carousel if options[:carousel]?
       found << :pin if options[:pin]?
       found << :unpin if options[:unpin]?
 

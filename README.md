@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.4.0-blue)
+![Version](https://img.shields.io/badge/version-1.5.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -311,6 +311,36 @@ end
 ```
 
 This feature is experimental because the rendering is not up to the library. WhatsApp decides what a linked device may show, and it has changed that before. If the server rejects a send you will see a warning in the log. If it accepts the message but the other phone shows nothing useful, that is WhatsApp's choice for that client. Both methods take an optional `nodes:` argument so you can attach extra stanza children while experimenting.
+
+### Native buttons and carousel
+
+Beyond quick replies and lists, WhatsApp has native flow buttons that open a link, copy a code, call a number or ask for a location. `Crwa::Native` builds them, and `send_native` mixes them in one message:
+
+```crystal
+buttons = [
+  Crwa::Native.quick_reply("Yes", "yes"),
+  Crwa::Native.url("Docs", "https://crystal-lang.org"),
+  Crwa::Native.copy("Copy code", "ABC123"),
+  Crwa::Native.phone("Call us", "+595..."),
+  Crwa::Native.location("Send location"),
+]
+client.send_native(jid, "Pick one", buttons, "footer", "Title", "header.jpg")
+cr.send(jid, "Pick one", native: buttons, footer: "footer", title: "Title", header: "header.jpg")
+```
+
+`title` and the header image are optional, and a message takes 1 to 10 buttons. `Crwa::Native.select("Open", [section])` adds a list as one of the buttons. Only quick replies and list rows come back as taps (`msg.button`); links, copies and calls are handled by the phone.
+
+A carousel is a row of cards, each with its own image, text and buttons:
+
+```crystal
+cards = [
+  client.carousel_card("Plan A", [Crwa::Native.url("Buy", "https://a.b")], "foot", "Plan A", "a.jpg"),
+  client.carousel_card("Plan B", [Crwa::Native.copy("Copy code", "B2")], image: "b.jpg"),
+]
+client.send_carousel(jid, "Our plans", cards)
+```
+
+A carousel takes 1 to 10 cards. Like the buttons above, these are experimental: WhatsApp decides what each client renders.
 
 ## Cards
 

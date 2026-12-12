@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+- `Crwa::Native`: builders for native flow buttons (`quick_reply`, `url`, `copy`, `phone`, `location`, `select`) that can be mixed in one message.
+- `send_native`, `carousel_card` and `send_carousel`, also as `cr.send(jid, "text", native: buttons)` and `carousel:`.
+
 ## 1.4.0
 
 ### Added

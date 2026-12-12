@@ -43,6 +43,12 @@ module Crwa
       when :delete
         msg = options[:delete]?.as?(Message) || raise ArgumentError.new("delete: takes a Message")
         delete_message(to, msg.id, participant_of(msg))
+      when :native
+        buttons = options[:native]?.as?(Array(NativeButton)) || raise ArgumentError.new("native: takes an Array of NativeButton")
+        send_native(to, text.not_nil!, buttons, options[:footer]?.as?(String), options[:title]?.as?(String), options[:header]?.as?(String))
+      when :carousel
+        cards = options[:carousel]?.as?(Array(CarouselCard)) || raise ArgumentError.new("carousel: takes an Array of CarouselCard")
+        send_carousel(to, text.not_nil!, cards, options[:footer]?.as?(String))
       when :pin
         msg = options[:pin]?.as?(Message) || raise ArgumentError.new("pin: takes a Message")
         pin_message(to, msg.id, msg.from_me?, participant_of(msg), options[:duration]?.as?(Int32) || Rich::PIN_WEEK)
