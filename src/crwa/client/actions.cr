@@ -9,7 +9,7 @@ module Crwa
     end
 
     def mark_read(msg : Message)
-      mark_read(msg.chat, [msg.id], msg.group? ? msg.sender : nil)
+      mark_read(msg.chat, [msg.id], (msg.group? || msg.status?) ? msg.sender : nil)
     end
 
     def send_presence(online : Bool = true)

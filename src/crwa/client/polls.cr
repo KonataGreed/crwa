@@ -11,10 +11,13 @@ module Crwa
       poll.int(4, selectable)
 
       field = selectable == 1 ? 64 : 49
-      context = cr.pb.bytes(3, Random::Secure.random_bytes(32))
+      secret = Random::Secure.random_bytes(32)
+      context = cr.pb.bytes(3, secret)
       message = cr.pb.msg(field, poll).msg(35, context)
       meta = [WANode.new("meta", {"polltype" => "creation"})]
-      send_message(to, message.to_slice, "poll", nil, {} of String => String, meta)
+      id = send_message(to, message.to_slice, "poll", nil, {} of String => String, meta)
+      remember_poll(id, secret, CR.bare(@jid), name, choices)
+      id
     end
 
     def send_pb(to : String, message : Pb, type : String = "text", mediatype : String? = nil) : String

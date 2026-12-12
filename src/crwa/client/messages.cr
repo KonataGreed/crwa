@@ -17,7 +17,7 @@ module Crwa
       learn_name(node)
       from = node.attrs["from"]
       encs = children(node).select { |n| n.tag == "enc" }
-      return send_ack(node) if encs.empty? || from.ends_with?("@broadcast")
+      return send_ack(node) if encs.empty? || (from.ends_with?("@broadcast") && !(@statuses && from == STATUS))
 
       sender = node.attrs["participant"]? || from
       plains = [] of Bytes
@@ -58,7 +58,7 @@ module Crwa
 
     private def receipt_attrs(node : WANode, from : String, sender : String) : Hash(String, String)
       attrs = {"to" => from, "id" => node.attrs["id"]}
-      attrs["participant"] = sender if from.ends_with?("@g.us")
+      attrs["participant"] = sender if from.ends_with?("@g.us") || from == STATUS
       if node.attrs["category"]? == "peer"
         attrs["type"] = "peer_msg"
       elsif mine?(sender)
@@ -105,6 +105,7 @@ module Crwa
       text = string(msg, 1) || msg[6]?.try { |x| string(Arm.decode(x), 1) } || caption || picked.try(&.[1])
       extras = Content.read(plain, msg)
       return unless text || media || extras.any?
+      remember_incoming_poll(node.attrs["id"], node.attrs["participant"]? || node.attrs["from"], msg, extras.poll)
 
       from = node.attrs["from"]
       sender = node.attrs["participant"]? || from

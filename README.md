@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.6.0-blue)
+![Version](https://img.shields.io/badge/version-1.7.0-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -415,6 +415,41 @@ client.unfollow_channel(jid)
 client.channel_info(key)
 ```
 
+### Poll votes
+
+Votes are encrypted. crwa keeps the secret of every poll it sends or receives in `<session>.polls` (the last 300) and decrypts the votes for you:
+
+```crystal
+client.on_poll_vote do |vote|
+  puts "#{vote.voter} voted #{vote.options.join(", ")} on #{vote.id}"  # empty options: the vote was removed
+end
+```
+
+Votes on polls that were sent before this version, or before the session file existed, cannot be decrypted and are skipped with a warning in the log.
+
+### Status
+
+Statuses go to the people you list, because crwa does not read your address book. Your own account is added for you:
+
+```crystal
+people = ["595...@s.whatsapp.net", "595...@s.whatsapp.net"]
+client.send_status_text("Good morning", people, "#1B5E20", 2)
+client.send_status_media("photo.jpg", people, "caption")
+```
+
+To read other people's statuses turn them on, they then arrive through `on_message` with `msg.chat == "status@broadcast"`, so filter with `msg.status?`:
+
+```crystal
+client.statuses = true
+client.on_message do |msg|
+  next unless msg.status?
+  client.view_status(msg)
+  client.react(msg, "🔥")
+end
+```
+
+It is off by default because a busy account gets a lot of them.
+
 ### Privacy
 
 ```crystal
@@ -437,7 +472,16 @@ client.on_connected do
 end
 ```
 
-`client.community_info(jid)` reads one community, and `client.community?(jid)` tells you whether a JID is one. Creating, editing or leaving communities is not implemented yet.
+`client.community_info(jid)` reads one community, and `client.community?(jid)` tells you whether a JID is one.
+
+```crystal
+community = client.create_community("My community", "What it is about")
+group = client.create_community_group(community.jid, "Announcements", ["595...@s.whatsapp.net"])
+client.link_group(community.jid, other_group_jid)
+client.unlink_group(community.jid, other_group_jid)
+```
+
+A community is a group, so `set_subject`, `set_description`, `add_members`, `promote` and `leave_group` work on it too.
 
 ## Commands
 

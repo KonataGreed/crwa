@@ -196,6 +196,15 @@ c.send_native(chat, "body", [Crwa::Native.phone("Call", "+595000000000"), Crwa::
 c.send_carousel(chat, "look", [c.carousel_card("one", [Crwa::Native.url("U", "https://a.b")], "f", "t", "a.jpg")], "f")
 c.send(chat, pin: sent_ref)
 c.privacy_settings
+c.on_poll_vote { |v| puts v.id, v.chat, v.voter, v.options, v.time, v.removed? }
+c.statuses = true
+c.send_status_text("hello", ["595000000001"], "#112233", 2)
+c.send_status_media("a.jpg", ["595000000001"], "cap")
+c.view_status(sent_ref) if sent_ref.status?
+c.create_community("Community", "About")
+c.create_community_group("1@g.us", "Announcements", ["595000000001"])
+c.link_group("1@g.us", "2@g.us")
+c.unlink_group("1@g.us", "2@g.us")
 c.set_privacy("last", "contacts")
 c.set_default_ephemeral(86_400)
 c.send(chat, pin: sent_ref, duration: 86_400)

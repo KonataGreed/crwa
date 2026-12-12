@@ -56,9 +56,10 @@ module Crwa
       Group.new(id.includes?('@') ? id : "#{id}@g.us", node.attrs["subject"]? || "", people)
     end
 
-    private def group_content(group : String, message : Bytes, mediatype : String?) : {Array(WANode), Bool, Array(String)}
-      members = group_info(group).participants.map(&.jid)
-      devices = ready_devices(fetch_devices(members))
+    private def group_content(group : String, message : Bytes, mediatype : String?,
+                              members : Array(String)? = nil) : {Array(WANode), Bool, Array(String)}
+      list = members || group_info(group).participants.map(&.jid)
+      devices = ready_devices(fetch_devices(list))
       pending = devices.reject { |d| sender_keys.shared?(group, d) }
 
       distribution = ArmBuilder.new

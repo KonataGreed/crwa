@@ -1,5 +1,6 @@
 require "../proto/arm"
 require "../proto/builder"
+require "../proto/pb"
 
 module Crwa
   record MessageKey, chat : String, id : String, from_me : Bool, participant : String?
@@ -49,6 +50,20 @@ module Crwa
       msg.message_field(35, info.to_slice)
       msg.message_field(63, body.to_slice)
       msg.to_slice
+    end
+
+    def self.argb(color : String) : UInt32
+      hex = color.lstrip('#')
+      raise ArgumentError.new("color must be #RRGGBB, got #{color.inspect}") unless hex.matches?(/\A[0-9a-fA-F]{6}\z/)
+      0xFF000000_u32 | hex.to_u32(16)
+    end
+
+    def self.status_text(text : String, background : UInt32? = nil, font : Int32 = 0) : Bytes
+      raise ArgumentError.new("text is empty") if text.empty?
+      ext = Pb.new.str(1, text)
+      background.try { |argb| ext.fixed32(7, 0xFFFFFFFF_u32).fixed32(8, argb) }
+      ext.int(9, font) if font > 0
+      Pb.new.msg(6, ext).to_slice
     end
 
     def self.vcard(name : String, phone : String) : String

@@ -24,6 +24,10 @@ module Crwa
     def group? : Bool
       @chat.ends_with?("@g.us")
     end
+
+    def status? : Bool
+      @chat == "status@broadcast"
+    end
   end
 
   record Receipt, ids : Array(String), chat : String, sender : String, type : String

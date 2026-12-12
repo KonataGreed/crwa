@@ -18,7 +18,8 @@ module Crwa
       send_text(msg.chat, text)
     end
 
-    def send_message(to : String, message : Bytes, type : String = "text", mediatype : String? = nil, extra : Hash(String, String) = {} of String => String, nodes : Array(WANode) = [] of WANode) : String
+    def send_message(to : String, message : Bytes, type : String = "text", mediatype : String? = nil, extra : Hash(String, String) = {} of String => String, nodes : Array(WANode) = [] of WANode,
+                     recipients : Array(String)? = nil) : String
       chat = to.includes?('@') ? to : "#{to.gsub(/\D/, "")}#{SERVER}"
       id = "3EB0" + Random::Secure.hex(9).upcase
       @sent[id] = Sent.new(chat, message, type, mediatype)
@@ -32,8 +33,9 @@ module Crwa
         content = [WANode.new("plaintext", plain_attrs, message)]
         prekey = false
         pending = [] of String
-      elsif chat.ends_with?("@g.us")
-        content, prekey, pending = group_content(chat, message, mediatype)
+      elsif chat.ends_with?("@g.us") || chat.ends_with?("@broadcast")
+        members = chat.ends_with?("@broadcast") ? (recipients || raise ArgumentError.new("a broadcast needs recipients")) : nil
+        content, prekey, pending = group_content(chat, message, mediatype, members)
       else
         devices = devices_for(target)
         enc_nodes, prekey = encrypt_for(devices, message, mediatype, chat)

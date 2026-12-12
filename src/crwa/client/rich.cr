@@ -45,6 +45,10 @@ module Crwa
         return true
       end
 
+      if raw = msg[50]?
+        return emit_poll_vote(node, raw)
+      end
+
       if raw = msg[12]?
         proto = Rich.protocol(raw) || return false
         chat, sender, _, time = event_origin(node)

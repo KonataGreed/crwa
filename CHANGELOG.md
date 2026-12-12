@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+
+### Added
+- `on_poll_vote`: poll votes are decrypted. The secrets of the polls you send or receive are kept in `<session>.polls`.
+- Status: `send_status_text`, `send_status_media`, `view_status`, `statuses=` to receive them, and `Message#status?`.
+- Communities: `create_community`, `create_community_group`, `link_group` and `unlink_group`.
+- `send_message` takes `recipients:` for broadcast chats.
+- `Crwa::PollCrypto` and `Rich.status_text`, with specs.
+
 ## 1.6.0
 
 ### Added
