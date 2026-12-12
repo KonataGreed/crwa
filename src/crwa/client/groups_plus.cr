@@ -17,8 +17,16 @@ module Crwa
       groups.select(&.member?(jid))
     end
 
+    def mention_jid(jid : String) : String
+      phone_for(jid) || jid
+    end
+
+    def mention_text(jid : String) : String
+      CR.mention(mention_jid(jid))
+    end
+
     def tag_admins(group : String, text : String = "") : String
-      people = admins(group)
+      people = admins(group).map { |j| mention_jid(j) }
       raise ArgumentError.new("the group has no admins") if people.empty?
       tags = people.map { |j| CR.mention(j) }.join(' ')
       send_mentions(group, text.empty? ? tags : "#{text}\n#{tags}", people)

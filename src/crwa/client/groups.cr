@@ -1,5 +1,5 @@
 module Crwa
-  record Participant, jid : String, admin : Bool
+  record Participant, jid : String, admin : Bool, phone : String = ""
   record Group, jid : String, subject : String, participants : Array(Participant),
     owner : String = "", created : Time? = nil, description : String = "", announce : Bool = false,
     locked : Bool = false, ephemeral : Int32 = 0, join_approval : Bool = false do
@@ -7,7 +7,7 @@ module Crwa
       id = node.attrs["id"]
       kids = node.content.as?(Array(WANode)) || [] of WANode
       people = kids.select { |n| n.tag == "participant" }.map do |p|
-        Participant.new(p.attrs["jid"], !p.attrs["type"]?.nil?)
+        Participant.new(p.attrs["jid"], !p.attrs["type"]?.nil?, p.attrs["phone_number"]? || "")
       end
       body = kids.find { |n| n.tag == "description" }.try { |d| d.content.as?(Array(WANode)).try(&.find { |n| n.tag == "body" }) }
       approval = kids.find { |n| n.tag == "membership_approval_mode" }
@@ -98,7 +98,9 @@ module Crwa
     end
 
     private def parse_group(node : WANode) : Group
-      Group.from_node(node)
+      group = Group.from_node(node)
+      group.participants.each { |p| remember_lid(p.jid, p.phone) unless p.phone.empty? }
+      group
     end
 
     private def group_content(group : String, message : Bytes, mediatype : String?,

@@ -7,7 +7,7 @@
 crwa is a WhatsApp Web (multi-device) library for Crystal. It talks to WhatsApp over a plain WebSocket, so there is no browser, no Node and no headless Chrome in the picture.
 
 ![Crystal](https://img.shields.io/badge/Crystal-%3E%3D%201.0-000000?logo=crystal&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.1-blue)
 ![Code size](https://img.shields.io/github/languages/code-size/KonataGreed/crwa)
 ![License](https://img.shields.io/badge/license-MIT-green)
 

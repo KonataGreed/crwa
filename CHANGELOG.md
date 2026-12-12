@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+- Mentions in groups that use LID addresses showed the raw LID number. The group roster now carries each member's phone number, the pairs are saved in `<session>.lids`, and `tag_admins` and `mention_all` mention the phone JID when it is known.
+
+### Added
+- `Participant#phone`, `Client#mention_jid` and `Client#mention_text`.
+
 ## 2.0.0
 
 ### Added

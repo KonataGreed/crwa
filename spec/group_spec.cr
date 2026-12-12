@@ -77,3 +77,15 @@ describe Crwa::Group do
     group.size.should eq 1
   end
 end
+
+describe "LID groups" do
+  it "reads the phone number of each participant" do
+    node = Crwa::WANode.new("group", {"id" => "1@g.us"}, [
+      Crwa::WANode.new("participant", {"jid" => "9146@lid", "phone_number" => "595123@s.whatsapp.net", "type" => "admin"}),
+      Crwa::WANode.new("participant", {"jid" => "222@s.whatsapp.net"}),
+    ])
+    group = Crwa::Group.from_node(node)
+    group.participants.first.phone.should eq "595123@s.whatsapp.net"
+    group.participants.last.phone.should eq ""
+  end
+end

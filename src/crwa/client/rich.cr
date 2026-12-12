@@ -108,9 +108,9 @@ module Crwa
     end
 
     def mention_all(jid : String, text : String = "") : String
-      people = group_info(jid).participants.map(&.jid)
+      people = group_info(jid).participants.map { |p| mention_jid(p.jid) }
       raise ArgumentError.new("the group has no participants") if people.empty?
-      tags = people.map { |j| "@#{CR.user(j)}" }.join(' ')
+      tags = people.map { |j| CR.mention(j) }.join(' ')
       send_mentions(jid, text.empty? ? tags : "#{text}\n#{tags}", people)
     end
 
